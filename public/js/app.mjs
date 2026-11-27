@@ -2,6 +2,8 @@ import {
   assignUniqueColors,
   buildDrillPlan,
   buildSparringPlan,
+  buildSimulationPlan,
+  simulationChoices,
   formatTime,
   getContrastColor
 } from './engine.mjs';
@@ -34,7 +36,12 @@ const I18N = {
     phaseInfinite:'CONTAGEM INFINITA', phaseEnd:'FIM', pause:'Pausar', continue:'Continuar', start:'Iniciar', done:'Concluído', resetSession:'Reiniciar sessão',
     sessionDone:'Sessão concluída.', drillTimeRequired:'Defina um tempo de drill maior que zero.',
     roundTimeRequired:'Defina um tempo de round maior que zero.', setProgress:'Série {current}/{total} · {athlete}',
-    roundProgress:'Round {current}/{total}', nextRound:'Próximo: round {current}/{total}', duplicateTechnique:'Essa técnica já foi adicionada.'
+    roundProgress:'Round {current}/{total}', nextRound:'Próximo: round {current}/{total}', duplicateTechnique:'Essa técnica já foi adicionada.',
+    simulationTitle:'Simulação', startSimulation:'Iniciar simulação', situations:'Situações de luta', standardSituations:'Situações padrão', customSituations:'Situações personalizadas',
+    randomSituation:'Aleatória', situationPlaceholder:'Digite uma situação', noSituation:'Nenhuma situação personalizada',
+    simulationTarget:'Direcionar situação para este atleta', simulationTargetHelp:'Sem seleção, o atleta será sorteado.',
+    phaseSimulation:'SIMULAÇÃO', phaseSituation:'SITUAÇÃO', simulationTimeRequired:'Defina um tempo de luta maior que zero.',
+    duplicateSituation:'Essa situação já foi adicionada.', removeSituation:'Remover situação', previousStage:'Etapa anterior', nextStage:'Próxima etapa'
   },
   en: {
     settings:'Settings', generalPreferences:'General preferences', language:'Language', sound:'Sound', bellsAndAlerts:'Bells and alerts',
@@ -49,7 +56,12 @@ const I18N = {
     phaseInfinite:'INFINITE COUNT', phaseEnd:'END', pause:'Pause', continue:'Continue', start:'Start', done:'Done', resetSession:'Reset session',
     sessionDone:'Session complete.', drillTimeRequired:'Set a drill time greater than zero.',
     roundTimeRequired:'Set a round time greater than zero.', setProgress:'Set {current}/{total} · {athlete}',
-    roundProgress:'Round {current}/{total}', nextRound:'Next: round {current}/{total}', duplicateTechnique:'That technique has already been added.'
+    roundProgress:'Round {current}/{total}', nextRound:'Next: round {current}/{total}', duplicateTechnique:'That technique has already been added.',
+    simulationTitle:'Simulation', startSimulation:'Start simulation', situations:'Fight situations', standardSituations:'Standard situations', customSituations:'Custom situations',
+    randomSituation:'Random', situationPlaceholder:'Type a situation', noSituation:'No custom situations',
+    simulationTarget:'Assign situation to this athlete', simulationTargetHelp:'If neither is selected, the athlete will be chosen randomly.',
+    phaseSimulation:'SIMULATION', phaseSituation:'SITUATION', simulationTimeRequired:'Set a fight time greater than zero.',
+    duplicateSituation:'That situation has already been added.', removeSituation:'Remove situation', previousStage:'Previous stage', nextStage:'Next stage'
   }
 };
 
@@ -75,7 +87,11 @@ const defaultState = () => ({
       { name:'', color:PALETTE[3], techniques:[] }
     ]
   },
-  sparring: { rounds:5, prep:10, minutes:5, seconds:0, restMinutes:1, restSeconds:0 }
+  sparring: { rounds:5, prep:10, minutes:5, seconds:0, restMinutes:1, restSeconds:0 },
+  simulation: {
+    prep:5, minutes:1, seconds:0, selection:'random', athleteIndex:null, custom:[],
+    athletes:[{ name:'', color:PALETTE[0] }, { name:'', color:PALETTE[1] }]
+  }
 });
 
 let state = loadState();
@@ -108,6 +124,16 @@ function loadState() {
       return { ...athlete, ...previous, techniques };
     });
 
+    const previousSimulation = saved.simulation || {};
+    const simulationAthletes = base.simulation.athletes.map((athlete, index) => {
+      const previous = previousSimulation.athletes?.[index] || {};
+      return { name:typeof previous.name === 'string' ? previous.name : athlete.name, color:previous.color || athlete.color };
+    });
+    const custom = Array.isArray(previousSimulation.custom)
+      ? previousSimulation.custom.filter(value => typeof value === 'string' && value.trim()) : [];
+    const selection = simulationChoices(custom).some(choice => choice.id === previousSimulation.selection)
+      ? previousSimulation.selection : 'random';
+
     return {
       ...base,
       ...saved,
@@ -117,7 +143,12 @@ function loadState() {
         ...saved.drill,
         athletes: assignUniqueColors(athletes, saved.drill?.athleteCount || 2, PALETTE)
       },
-      sparring: { ...base.sparring, ...saved.sparring }
+      sparring: { ...base.sparring, ...saved.sparring },
+      simulation: {
+        ...base.simulation, ...previousSimulation, custom, selection,
+        athleteIndex: previousSimulation.athleteIndex === 0 || previousSimulation.athleteIndex === 1 ? previousSimulation.athleteIndex : null,
+        athletes: assignUniqueColors(simulationAthletes, 2, PALETTE)
+      }
     };
   } catch {
     return defaultState();
@@ -151,6 +182,12 @@ function applyLanguage() {
     button.setAttribute('aria-pressed', String(button.dataset.lang === state.settings.language));
   });
   renderAthletes();
+  renderSimulationAthletes();
+  renderSimulationSituations();
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(element => {
+    element.placeholder = t(element.dataset.i18nPlaceholder);
+    element.setAttribute('aria-label', element.placeholder);
+  });
   runner.render();
 }
 
@@ -189,6 +226,63 @@ function renderAthletes() {
   }
 }
 
+function renderSimulationAthletes() {
+  const container = $('simulationAthletes');
+  container.innerHTML = '';
+  state.simulation.athletes.forEach((athlete, index) => {
+    const card = document.createElement('div');
+    card.className = 'athlete-card';
+    card.style.setProperty('--athlete-color', athlete.color);
+    const otherColor = state.simulation.athletes[1 - index].color;
+    card.innerHTML = `
+      <div class="athlete-top">
+        <div>
+          <div class="athlete-number">${t('athlete')} ${index + 1}</div>
+          <label class="field"><span>${t('name')}</span><input data-simulation-name="${index}" value="${escapeHtml(athlete.name)}"></label>
+        </div>
+        <div class="color-picker">
+          ${PALETTE.map(color => `<button type="button" class="color-dot" data-simulation-color="${color}" data-simulation-athlete="${index}" style="--dot:${color}" aria-label="${color}" aria-pressed="${athlete.color === color}" ${otherColor === color ? 'disabled' : ''}></button>`).join('')}
+        </div>
+      </div>
+      <label class="simulation-target"><input type="checkbox" data-simulation-target="${index}" ${state.simulation.athleteIndex === index ? 'checked' : ''}><span>${t('simulationTarget')}</span></label>`;
+    container.appendChild(card);
+  });
+}
+
+function renderSimulationSituations() {
+  const select = $('simulationSelection');
+  select.replaceChildren(new Option(t('randomSituation'), 'random'));
+  const choices = simulationChoices(state.simulation.custom, state.settings.language);
+  for (const [prefix, label] of [['standard:', 'standardSituations'], ['custom:', 'customSituations']]) {
+    const group = document.createElement('optgroup');
+    group.label = t(label);
+    choices.filter(choice => choice.id.startsWith(prefix)).forEach(choice => {
+      const text = prefix === 'standard:' ? `${String(Number(choice.id.slice(prefix.length)) + 1).padStart(2, '0')}. ${choice.text}` : choice.text;
+      group.appendChild(new Option(text, choice.id));
+    });
+    if (group.children.length) select.appendChild(group);
+  }
+  select.value = state.simulation.selection;
+  if (!select.value) select.value = 'random';
+  $('simulationCustomList').innerHTML = state.simulation.custom.length
+    ? state.simulation.custom.map((situation, index) => `<span class="tech-chip">${escapeHtml(situation)}<button type="button" data-remove-situation="${index}" aria-label="${t('removeSituation')}">×</button></span>`).join('')
+    : `<span class="empty-tech">${t('noSituation')}</span>`;
+}
+
+function addSimulationSituation() {
+  const input = $('simulationCustomInput');
+  const value = input.value;
+  if (!value.trim()) return;
+  if (state.simulation.custom.some(item => item.trim().toLowerCase() === value.trim().toLowerCase())) {
+    toast(t('duplicateSituation'));
+    return;
+  }
+  state.simulation.custom.push(value);
+  input.value = '';
+  saveState();
+  renderSimulationSituations();
+}
+
 function syncUI() {
   $('athleteCount').value = state.drill.athleteCount;
   $('drillSets').value = state.drill.sets;
@@ -201,6 +295,12 @@ function syncUI() {
   $('sparringSeconds').value = state.sparring.seconds;
   $('restMinutes').value = state.sparring.restMinutes;
   $('restSeconds').value = state.sparring.restSeconds;
+  $('simulationPrep').value = state.simulation.prep;
+  $('simulationMinutes').value = state.simulation.minutes;
+  $('simulationSeconds').value = state.simulation.seconds;
+  $('simulationCustomInput').value = '';
+  renderSimulationAthletes();
+  renderSimulationSituations();
   $('audioEnabled').checked = state.settings.audioEnabled;
   $('countdownBeeps').checked = state.settings.countdownBeeps;
   $('wakeLockEnabled').checked = state.settings.wakeLockEnabled;
@@ -224,12 +324,15 @@ function collectSetup() {
   state.sparring.seconds = Number($('sparringSeconds').value) || 0;
   state.sparring.restMinutes = Number($('restMinutes').value) || 0;
   state.sparring.restSeconds = Number($('restSeconds').value) || 0;
+  state.simulation.prep = Number($('simulationPrep').value);
+  state.simulation.minutes = Number($('simulationMinutes').value) || 0;
+  state.simulation.seconds = Number($('simulationSeconds').value) || 0;
   saveState();
 }
 
 function setMode(mode) {
   state.mode = mode;
-  ['drill', 'sparring', 'infinite'].forEach(name => {
+  ['drill', 'sparring', 'simulation', 'infinite'].forEach(name => {
     $(`${name}Setup`).hidden = name !== mode;
     document.querySelector(`[data-mode="${name}"]`).classList.toggle('is-active', name === mode);
   });
@@ -397,6 +500,7 @@ class TimerRunner {
 
   shouldRingAtTransition(finished, next) {
     if (!next) return true;
+    if (this.mode === 'simulation') return next.kind === 'simulation';
     if (next.kind === 'techniqueCue') return false;
     if (finished?.kind === 'techniqueCue' && next.kind === 'drill') return true;
     return finished?.kind !== 'techniqueCue';
@@ -469,6 +573,7 @@ class TimerRunner {
       this.mode !== 'infinite' &&
       state.settings.countdownBeeps &&
       phase.kind !== 'techniqueCue' &&
+      phase.kind !== 'simulationCue' &&
       seconds >= 1 &&
       seconds <= 3 &&
       seconds !== this.lastBeepSecond
@@ -488,6 +593,11 @@ class TimerRunner {
       label = t('phaseEnd');
     } else if (phase.kind === 'infinite') {
       label = t('phaseInfinite');
+    } else if (this.mode === 'simulation') {
+      background = phase.color || '#0A84FF';
+      athlete = phase.athleteName;
+      label = phase.kind === 'simulationPrepare' ? t('phasePrepare') : phase.kind === 'simulationCue' ? t('phaseSituation') : t('phaseSimulation');
+      technique = phase.kind === 'simulationPrepare' ? '' : phase.situation;
     } else if (['prepare', 'techniqueCue', 'drill'].includes(phase.kind) && phase.athleteName) {
       background = phase.color || '#0A84FF';
       athlete = phase.athleteName;
@@ -513,13 +623,24 @@ class TimerRunner {
     $('phaseLabel').textContent = label;
     $('phaseProgress').textContent = progress;
     $('timerAthlete').textContent = athlete;
-    $('currentTechnique').textContent = !isDone && phase.kind === 'drill' ? technique : '';
+    $('currentTechnique').textContent = !isDone && ['drill', 'simulationCue', 'simulation'].includes(phase.kind) ? technique : '';
+    screen.dataset.mode = this.mode;
+    screen.dataset.phase = isDone ? 'done' : phase.kind;
+    if (this.mode === 'sparring') {
+      $('previousPhase').setAttribute('aria-label', t('previousStage'));
+      $('nextPhase').setAttribute('aria-label', t('nextStage'));
+      $('immersivePreviousPhase').setAttribute('aria-label', t('previousStage'));
+      $('immersiveNextPhase').setAttribute('aria-label', t('nextStage'));
+    } else {
+      $('previousPhase').setAttribute('aria-label', 'Anterior');
+      $('nextPhase').setAttribute('aria-label', 'Próximo');
+    }
 
     const cueVisible = !isDone && phase.kind === 'techniqueCue' && Boolean(technique);
     $('techniqueCue').hidden = !cueVisible;
     $('techniqueAthlete').textContent = cueVisible ? athlete : '';
     $('techniqueText').textContent = cueVisible ? technique : '';
-    $('clock').hidden = cueVisible;
+    $('clock').hidden = cueVisible || (!isDone && phase.kind === 'simulationCue');
     $('playPause').textContent = t(this.controlState);
 
     const immersiveToggle = $('immersivePlayPause');
@@ -539,8 +660,10 @@ function prepareTimer(plan, mode) {
   $('timerScreen').hidden = false;
   document.body.style.overflow = 'hidden';
   runner.load(plan, mode);
-  $('previousPhase').hidden = mode === 'infinite';
-  $('nextPhase').hidden = mode === 'infinite';
+  $('previousPhase').hidden = mode === 'infinite' || mode === 'simulation';
+  $('nextPhase').hidden = mode === 'infinite' || mode === 'simulation';
+  $('immersivePreviousPhase').hidden = mode !== 'sparring';
+  $('immersiveNextPhase').hidden = mode !== 'sparring';
 }
 
 async function enterImmersive() {
@@ -629,6 +752,22 @@ async function startSparring() {
   }), 'sparring');
 }
 
+async function startSimulation() {
+  collectSetup();
+  const workSeconds = state.simulation.minutes * 60 + state.simulation.seconds;
+  if (workSeconds <= 0) return toast(t('simulationTimeRequired'));
+  const athletes = state.simulation.athletes.map((athlete, index) => ({
+    ...athlete, name:athlete.name.trim() || `${t('athlete')} ${index + 1}`
+  }));
+  audio.ensure();
+  const plan = buildSimulationPlan({
+    athletes, workSeconds, prepSeconds:state.simulation.prep,
+    custom:state.simulation.custom, selection:state.simulation.selection,
+    athleteIndex:state.simulation.athleteIndex, language:state.settings.language
+  });
+  await startPreparedTimer(plan, 'simulation');
+}
+
 async function startInfinite() {
   audio.ensure();
   await startPreparedTimer([{ kind:'infinite', duration:0 }], 'infinite');
@@ -684,7 +823,8 @@ function bind() {
   [
     'drillSets', 'drillPrep', 'drillMinutes', 'drillSeconds',
     'sparringRounds', 'sparringPrep', 'sparringMinutes', 'sparringSeconds',
-    'restMinutes', 'restSeconds'
+    'restMinutes', 'restSeconds',
+    'simulationPrep', 'simulationMinutes', 'simulationSeconds'
   ].forEach(id => { $(id).onchange = collectSetup; });
 
   $('athletesContainer').addEventListener('input', event => {
@@ -736,6 +876,52 @@ function bind() {
     }
   });
 
+  $('simulationAthletes').addEventListener('input', event => {
+    if (event.target.matches('[data-simulation-name]')) {
+      state.simulation.athletes[Number(event.target.dataset.simulationName)].name = event.target.value;
+      saveState();
+    }
+  });
+  $('simulationAthletes').addEventListener('change', event => {
+    if (event.target.matches('[data-simulation-target]')) {
+      state.simulation.athleteIndex = event.target.checked ? Number(event.target.dataset.simulationTarget) : null;
+      $('simulationAthletes').querySelectorAll('[data-simulation-target]').forEach(input => {
+        input.checked = Number(input.dataset.simulationTarget) === state.simulation.athleteIndex;
+      });
+      saveState();
+    }
+  });
+  $('simulationAthletes').addEventListener('click', event => {
+    const button = event.target.closest('[data-simulation-color]');
+    if (button && !button.disabled) {
+      state.simulation.athletes[Number(button.dataset.simulationAthlete)].color = button.dataset.simulationColor;
+      saveState();
+      renderSimulationAthletes();
+    }
+  });
+  $('simulationSelection').onchange = () => {
+    state.simulation.selection = $('simulationSelection').value;
+    saveState();
+  };
+  $('addSituation').onclick = addSimulationSituation;
+  $('simulationCustomInput').onkeydown = event => {
+    if (event.key === 'Enter') { event.preventDefault(); addSimulationSituation(); }
+  };
+  $('simulationCustomList').addEventListener('click', event => {
+    const button = event.target.closest('[data-remove-situation]');
+    if (!button) return;
+    const index = Number(button.dataset.removeSituation);
+    const selected = state.simulation.selection;
+    state.simulation.custom.splice(index, 1);
+    if (selected === `custom:${index}`) state.simulation.selection = 'random';
+    else if (selected.startsWith('custom:') && Number(selected.slice(7)) > index) {
+      state.simulation.selection = `custom:${Number(selected.slice(7)) - 1}`;
+    }
+    saveState();
+    renderSimulationSituations();
+  });
+
+  $('startSimulation').onclick = () => { startSimulation(); };
   $('startDrill').onclick = () => { startDrill(); };
   $('startSparring').onclick = () => { startSparring(); };
   $('startInfinite').onclick = () => { startInfinite(); };
@@ -760,6 +946,15 @@ function bind() {
     runner.toggle();
     showImmersiveControls();
   };
+
+  for (const [id, delta] of [['immersivePreviousPhase', -1], ['immersiveNextPhase', 1]]) {
+    $(id).onclick = event => {
+      event.stopPropagation();
+      if (runner.mode !== 'sparring') return;
+      runner.go(delta);
+      showImmersiveControls();
+    };
+  }
 
   document.addEventListener('fullscreenchange', () => {
     if (!document.fullscreenElement) {

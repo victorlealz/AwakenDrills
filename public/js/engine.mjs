@@ -109,3 +109,60 @@ export function getContrastColor(hex) {
   const luminance = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
   return luminance > 0.62 ? '#050608' : '#FFFFFF';
 }
+
+
+// Situações fixas, com identificadores estáveis por idioma.
+const SITUATIONS = [
+  ['Ganhando por 2 pontos – Segurar.', 'Leading by 2 points – Hold the lead.'],
+  ['Perdendo por 4 pontos – Virar.', 'Trailing by 4 points – Turn it around.'],
+  ['Perdendo por 4 pontos – Finalizar.', 'Trailing by 4 points – Submit.'],
+  ['Empatado em 0x0 – Pontuar.', 'Tied 0–0 – Score.'],
+  ['Ganhando por 1 vantagem – Segurar.', 'Leading by 1 advantage – Hold the lead.'],
+  ['Perdendo por 1 vantagem – Virar.', 'Trailing by 1 advantage – Turn it around.'],
+  ['Ganhando por 7 pontos – Administrar.', 'Leading by 7 points – Manage the lead.'],
+  ['Perdendo por 2 pontos – Virar.', 'Trailing by 2 points – Turn it around.'],
+  ['Perdendo por 10 pontos – Finalizar.', 'Trailing by 10 points – Submit.'],
+  ['Empatado, com 1 punição a mais – Pontuar.', 'Tied, with 1 more penalty – Score.'],
+  ['Ganhando por 3 pontos, fazendo guarda – Segurar.', 'Leading by 3 points, playing guard – Hold the lead.'],
+  ['Perdendo por 2 pontos, por cima – Passar a guarda.', 'Trailing by 2 points, on top – Pass the guard.'],
+  ['Perdendo por 3 pontos, fazendo guarda – Virar.', 'Trailing by 3 points, playing guard – Turn it around.'],
+  ['Ganhando por 4 pontos, montado pelo adversário – Escapar.', 'Leading by 4 points, mounted by the opponent – Escape.'],
+  ['Perdendo por 6 pontos – Virar.', 'Trailing by 6 points – Turn it around.'],
+  ['Empatado em pontos, vantagens e punições – Pontuar.', 'Tied on points, advantages and penalties – Score.'],
+  ['Ganhando por 2 pontos, com 3 punições – Segurar sem ser punido.', 'Leading by 2 points, with 3 penalties – Hold the lead without another penalty.'],
+  ['Perdendo por 1 ponto – Virar.', 'Trailing by 1 point – Turn it around.'],
+  ['Ganhando por 4 pontos – Finalizar.', 'Leading by 4 points – Submit.'],
+  ['Perdendo por 8 pontos – Finalizar.', 'Trailing by 8 points – Submit.']
+];
+
+export function simulationChoices(custom = [], language = 'pt-BR') {
+  const langIndex = language === 'en' ? 1 : 0;
+  return [
+    ...SITUATIONS.map((texts, index) => ({ id: `standard:${index}`, text: texts[langIndex] })),
+    ...(Array.isArray(custom) ? custom : []).map((text, index) => ({ id: `custom:${index}`, text }))
+      .filter(choice => typeof choice.text === 'string' && choice.text.trim())
+  ];
+}
+
+export function buildSimulationPlan({ athletes, workSeconds, prepSeconds, custom = [], selection = 'random', athleteIndex = null, language = 'pt-BR', random = Math.random }) {
+  if (!Array.isArray(athletes) || athletes.length !== 2 || athletes.some(athlete => !athlete)) {
+    throw new Error('Exactly two athletes are required.');
+  }
+  const choices = simulationChoices(custom, language);
+  const situation = choices.find(choice => choice.id === selection) || choices[Math.floor(random() * choices.length)];
+  const target = athleteIndex === 0 || athleteIndex === 1 ? athleteIndex : Math.floor(random() * 2);
+  const athlete = athletes[target];
+  const shared = {
+    athleteIndex: target,
+    athleteName: athlete.name || `${language === 'en' ? 'Athlete' : 'Atleta'} ${target + 1}`,
+    color: athlete.color || '#0A84FF',
+    situation: situation.text
+  };
+  const prep = clamp(prepSeconds, 0, 60 * 10);
+  const work = clamp(workSeconds, 1, 60 * 60);
+  return [
+    ...(prep > 0 ? [{ ...shared, kind: 'simulationPrepare', duration: prep }] : []),
+    { ...shared, kind: 'simulationCue', duration: 5 },
+    { ...shared, kind: 'simulation', duration: work }
+  ];
+}

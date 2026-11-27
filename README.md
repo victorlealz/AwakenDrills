@@ -1,6 +1,14 @@
-# BJJ Drills - Awaken Drills 5.4.5
+# BJJ Drills - Awaken Drills 5.5.0
 
-Webapp/PWA mobile-first para drills e sparring de Jiu-Jitsu.
+Webapp/PWA mobile-first para drills, sparring e simulação de Jiu-Jitsu.
+
+## Alterações 5.5.0
+
+- Sparring: botões vetoriais de etapa anterior e próxima no timer normal e fullscreen. No fullscreen, aparecem ao toque e se ocultam após dois segundos; usam a navegação já existente entre preparação, rounds e descansos.
+- Simulação: dois atletas independentes, com nomes, cores, preparação e tempo de luta configuráveis. A escolha da situação é exclusiva: aleatória (20 situações padrão e personalizadas) ou uma situação específica. Duas caixas de seleção mutuamente exclusivas permitem direcionar a situação a um atleta; sem seleção, o atleta é sorteado.
+- Cada execução contém uma situação. Após a preparação, a situação é exibida por cinco segundos antes do cronômetro de luta, permanecendo visível durante a luta, inclusive em fullscreen, junto ao atleta selecionado.
+- Configurações persistidas localmente, incluindo as situações personalizadas. Tradução PT/EN das situações padrão; texto personalizado preservado. A chave de armazenamento anterior foi mantida para conservar os dados existentes.
+- Cache atualizado para 5.5.0. O fluxo de deploy no Cloudflare permanece inalterado.
 
 ## Alteração 5.4.5
 

@@ -34,7 +34,7 @@ test('user-supplied Awaken logo is the canonical local brand image', () => {
 });
 
 test('service worker cache key is bumped so deployed clients receive the updated app', () => {
-  assert.match(sw, /awaken-drills-v5\.4\.5/);
+  assert.match(sw, /awaken-drills-v5\.5\.0/);
 });
 
 test('service worker caches local logo assets and original sound sources when available', () => {

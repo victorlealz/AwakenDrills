@@ -1,4 +1,4 @@
-const CACHE = 'awaken-drills-v5.4.5';
+const CACHE = 'awaken-drills-v5.5.0';
 const CORE = [
   '/',
   '/index.html',
