@@ -15,6 +15,8 @@ const required = [
   'public/assets/favicon.ico',
   'public/assets/icon-192.png',
   'public/assets/icon-512.png',
+  'public/assets/icon-maskable-192.png',
+  'public/assets/icon-maskable-512.png',
   'public/assets/apple-touch-icon.png',
   'public/assets/audio/ORIGINAL_SOURCES.txt'
 ];
@@ -54,7 +56,9 @@ const expectedDimensions = new Map([
   ['public/assets/favicon-32.png', [32, 32]],
   ['public/assets/apple-touch-icon.png', [180, 180]],
   ['public/assets/icon-192.png', [192, 192]],
-  ['public/assets/icon-512.png', [512, 512]]
+  ['public/assets/icon-512.png', [512, 512]],
+  ['public/assets/icon-maskable-192.png', [192, 192]],
+  ['public/assets/icon-maskable-512.png', [512, 512]]
 ]);
 for (const [file, expected] of expectedDimensions) {
   const actual = pngDimensions(file);
@@ -65,3 +69,16 @@ for (const [file, expected] of expectedDimensions) {
 }
 
 console.log(`Assets essenciais verificados: ${required.length}; logo canônica preservada.`);
+
+const version = JSON.parse(fs.readFileSync('package.json','utf8')).version;
+const markers = {
+  'public/index.html': [`name="app-version" content="${version}"`, `version-badge">v${version}`, `/css/app.css?v=${version}`, `/js/app.mjs?v=${version}`],
+  'public/js/app.mjs': [`APP_VERSION = '${version}'`, `engine.mjs?v=${version}`],
+  'public/sw.js': [`VERSION = '${version}'`, `CACHE = 'awaken-drills-v${version}'`],
+  'README.md': [`# BJJ Drills - Awaken Drills ${version}`]
+};
+for (const [file, values] of Object.entries(markers)) {
+  const text = fs.readFileSync(file,'utf8');
+  for (const value of values) if (!text.includes(value)) throw new Error(`Release marker mismatch: ${file}: ${value}`);
+}
+console.log(`Release version markers verified: ${version}.`);

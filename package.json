@@ -1,14 +1,15 @@
 {
   "name": "awaken-drills",
-  "version": "5.5.0",
+  "version": "5.5.1",
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "node --check public/js/engine.mjs && node --check public/js/app.mjs && node --check public/sw.js && node --check scripts/verify-assets.mjs",
-    "test": "node --test test/*.test.mjs",
+    "check": "node --check public/js/engine.mjs && node --check public/js/app.mjs && node --check public/sw.js && node --check scripts/verify-assets.mjs && node --check scripts/sync-version.mjs",
+    "test": "node --test",
     "verify": "npm run check && npm test && node scripts/verify-assets.mjs",
     "dev": "npx wrangler@latest dev",
-    "deploy": "npx wrangler@latest deploy"
+    "deploy": "npx wrangler@latest deploy",
+    "sync-version": "node scripts/sync-version.mjs"
   },
   "engines": {
     "node": ">=18.0.0"

@@ -2,11 +2,29 @@ export function clamp(value, min, max) {
   return Math.min(max, Math.max(min, Number(value) || 0));
 }
 
-export function formatTime(seconds) {
-  const total = Math.max(0, Math.ceil(Number(seconds) || 0));
+export function formatTime(seconds, countUp = false) {
+  const value = Number(seconds);
+  const total = Math.max(0, (countUp ? Math.floor : Math.ceil)(Number.isFinite(value) ? value : 0));
   const minutes = Math.floor(total / 60);
   const secs = total % 60;
   return `${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
+// Normalize inputs without silently truncating a valid carry of seconds.
+export function normalizeTime(minutes, seconds, maxMinutes) {
+  const whole = value => Number.isFinite(Number(value)) ? Math.trunc(Number(value)) : 0;
+  const total = clamp(whole(minutes) * 60 + whole(seconds), 0, maxMinutes * 60);
+  return { minutes: Math.floor(total / 60), seconds: total % 60 };
+}
+
+export function accessibleTextColor(hex) {
+  const rgb = value => value.match(/[a-f0-9]{2}/gi).map(part => {
+    const n = parseInt(part, 16) / 255;
+    return n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4;
+  });
+  const luminance = value => rgb(value).reduce((sum, n, i) => sum + n * [0.2126, 0.7152, 0.0722][i], 0);
+  const background = luminance(hex);
+  return (1.05 / (background + 0.05)) >= ((background + 0.05) / (luminance('#050608') + 0.05)) ? '#FFFFFF' : '#050608';
 }
 
 export function normalizeTechniques(athlete) {

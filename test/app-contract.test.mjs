@@ -12,10 +12,10 @@ test('drill uses a fixed two-second technique cue', () => {
 
 test('timer waits for immersive/fullscreen before starting the runner', () => {
   const block = app.match(/async function startPreparedTimer\([\s\S]*?\n\}/)?.[0] || '';
-  assert.ok(block.includes('prepareTimer(plan, mode)'));
+  assert.ok(block.includes('prepareTimer(plan, mode, planFactory)'));
   assert.ok(block.includes('await enterImmersive()'));
-  assert.ok(block.includes('runner.play()'));
-  assert.ok(block.indexOf('await enterImmersive()') < block.indexOf('runner.play()'));
+  assert.ok(block.includes('runner.play('));
+  assert.ok(block.indexOf('await enterImmersive()') < block.indexOf('runner.play('));
 });
 
 test('original sound choices are present in UI and mapped to their source clips', () => {
@@ -34,7 +34,8 @@ test('user-supplied Awaken logo is the canonical local brand image', () => {
 });
 
 test('service worker cache key is bumped so deployed clients receive the updated app', () => {
-  assert.match(sw, /awaken-drills-v5\.5\.0/);
+  const version = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
+  assert.ok(sw.includes(`awaken-drills-v${version}`));
 });
 
 test('service worker caches local logo assets and original sound sources when available', () => {
@@ -57,15 +58,12 @@ test('zero prepare starts a direct drill or sparring phase with the selected bel
   assert.ok(block.includes("['drill', 'sparring'].includes(plan[0]?.kind)"));
   assert.ok(block.includes('audio.bell()'));
   assert.ok(block.indexOf('await enterImmersive()') < block.indexOf('audio.bell()'));
-  assert.ok(block.indexOf('audio.bell()') < block.indexOf('runner.play()'));
+  assert.ok(block.indexOf('audio.bell()') < block.indexOf('runner.play('));
 });
 
 test('session completion always rings once before rendering the done state', () => {
-  const block = app.match(/completePhase\(\) \{[\s\S]*?\n  \}/)?.[0] || '';
-  const finalBlock = block.match(/if \(!next\) \{[\s\S]*?\n    \}/)?.[0] || '';
-  assert.ok(finalBlock.includes('audio.bell()'));
-  assert.ok(finalBlock.includes("this.controlState = 'done'"));
-  assert.ok(finalBlock.indexOf('audio.bell()') < finalBlock.indexOf("this.controlState = 'done'"));
+  // Behavioral coverage in timer-runner.test.mjs checks final signal count and ordering.
+  assert.match(app, /if \(!next\) \{[\s\S]*?this\.ring\(\);[\s\S]*?this\.controlState = 'done';/);
 });
 
 test('completed timer renders FIM or END on the existing timer screen with red background', () => {

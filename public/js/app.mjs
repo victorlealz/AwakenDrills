@@ -5,10 +5,13 @@ import {
   buildSimulationPlan,
   simulationChoices,
   formatTime,
-  getContrastColor
-} from './engine.mjs';
+  getContrastColor,
+  accessibleTextColor,
+  normalizeTime
+} from './engine.mjs?v=5.5.1';
 
 const $ = id => document.getElementById(id);
+const APP_VERSION = '5.5.1';
 const STORAGE_KEY = 'awaken-drills-v5.4';
 const LEGACY_KEYS = ['awaken-drills-v5.3', 'awaken-drills-v5.2', 'awaken-drills-v5'];
 const PALETTE = ['#0A84FF', '#F5F7FA', '#050608', '#FF453A', '#30D158', '#BF5AF2'];
@@ -24,6 +27,28 @@ export const FILE_SOUNDS = Object.freeze({
 
 const I18N = {
   'pt-BR': {
+    storageWarning:"Armazenamento indisponível. O treino funciona, mas alterações podem não ser salvas.",
+    techniqueLimit:"Limite de 20 técnicas por atleta atingido.",
+    restoreConfirm:"Restaurar padrões? As técnicas e situações personalizadas serão apagadas.",
+    timeAdjusted:"Tempo ajustado aos limites permitidos.",
+    removeTechnique:"Remover técnica",
+    back:"Voltar",
+    fullscreen:"Tela cheia",
+    home:"Voltar para a tela inicial",
+    ring:"Ringue clássico",
+    double:"Ringue duplo",
+    vintage:"Ringue vintage",
+    jiuJitsuTimer:"CRONÔMETRO DE JIU-JITSU",
+    sparringTimer:"CRONÔMETRO DE SPARRING",
+    openTimer:"CRONÔMETRO LIVRE",
+    pageTitle:"Cronômetro de Jiu-Jitsu - Awaken Drills",
+    description:"Cronômetro de drills, sparring e simulação de Jiu-Jitsu, com suporte offline.",
+    minutes:"Minutos",
+    seconds:"Segundos",
+    updateAvailable:"Nova versão disponível.",
+    updateNow:"Atualizar",
+    updateCloseTabs:"Feche as outras abas do aplicativo e tente novamente.",
+    updateFailed:"Não foi possível atualizar agora. Tente novamente.",
     settings:'Configurações', generalPreferences:'Preferências gerais', language:'Idioma', sound:'Som', bellsAndAlerts:'Sinos e alertas',
     bell:'Sino', bellHelp:'Som ao trocar ou finalizar', previewBell:'Ouvir sino', finalCountdown:'Contagem final',
     finalCountdownHelp:'Bipes em 3, 2 e 1 segundos', keepAwake:'Manter tela ativa', keepAwakeHelp:'Durante cronômetros em execução',
@@ -44,6 +69,28 @@ const I18N = {
     duplicateSituation:'Essa situação já foi adicionada.', removeSituation:'Remover situação', previousStage:'Etapa anterior', nextStage:'Próxima etapa'
   },
   en: {
+    storageWarning:"Storage unavailable. Training works, but changes may not be saved.",
+    techniqueLimit:"Limit of 20 techniques per athlete reached.",
+    restoreConfirm:"Restore defaults? Custom techniques and situations will be deleted.",
+    timeAdjusted:"Time adjusted to the allowed limits.",
+    removeTechnique:"Remove technique",
+    back:"Back",
+    fullscreen:"Fullscreen",
+    home:"Return to home screen",
+    ring:"Classic ring",
+    double:"Double ring",
+    vintage:"Vintage ring",
+    jiuJitsuTimer:"JIU-JITSU TIMER",
+    sparringTimer:"SPARRING TIMER",
+    openTimer:"OPEN TIMER",
+    pageTitle:"BJJ Drills - Awaken Drills",
+    description:"Jiu-Jitsu drills, sparring and simulation timer, with offline support.",
+    minutes:"Minutes",
+    seconds:"Seconds",
+    updateAvailable:"New version available.",
+    updateNow:"Update",
+    updateCloseTabs:"Close the other app tabs and try again.",
+    updateFailed:"Could not update now. Try again.",
     settings:'Settings', generalPreferences:'General preferences', language:'Language', sound:'Sound', bellsAndAlerts:'Bells and alerts',
     bell:'Bell', bellHelp:'Sound when switching or finishing', previewBell:'Preview bell', finalCountdown:'Final countdown',
     finalCountdownHelp:'Beeps at 3, 2 and 1 seconds', keepAwake:'Keep screen awake', keepAwakeHelp:'While timers are running',
@@ -94,7 +141,10 @@ const defaultState = () => ({
   }
 });
 
+let storageUnavailable = false;
+let storageWarned = false;
 let state = loadState();
+const techniqueDrafts = new Map();
 let wakeLock = null;
 let immersiveControlsTimer = 0;
 
@@ -103,60 +153,80 @@ function t(key, vars = {}) {
   return value.replace(/\{(\w+)\}/g, (_, name) => vars[name] ?? '');
 }
 
+export function sanitizeState(saved) {
+  const base = defaultState();
+  if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return base;
+  const int = (value, min, max, fallback) => Number.isInteger(Number(value)) && Number(value) >= min && Number(value) <= max ? Number(value) : fallback;
+  const choice = (value, allowed, fallback) => allowed.includes(value) ? value : fallback;
+  const prep = (value, allowed, fallback) => choice(Number(value), allowed, fallback);
+  const athleteCount = int(saved.drill?.athleteCount, 1, 4, base.drill.athleteCount);
+  const athletes = base.drill.athletes.map((athlete, index) => {
+    const previous = saved.drill?.athletes?.[index] || {};
+    // Do not discard techniques created by older versions above the UI limit.
+    const techniques = Array.isArray(previous.techniques)
+      ? previous.techniques.filter(value => typeof value === 'string' || typeof value === 'number').map(value => String(value).trim()).filter(Boolean) : [];
+    return { name: typeof previous.name === 'string' ? previous.name : athlete.name,
+      color: choice(previous.color, PALETTE, athlete.color), techniques };
+  });
+  const previousSimulation = saved.simulation || {};
+  const simulationAthletes = base.simulation.athletes.map((athlete, index) => {
+    const previous = previousSimulation.athletes?.[index] || {};
+    return { name: typeof previous.name === 'string' ? previous.name : athlete.name, color: choice(previous.color, PALETTE, athlete.color) };
+  });
+  // Reindex a selected custom situation if corrupt/empty entries must be removed.
+  const rawCustom = Array.isArray(previousSimulation.custom) ? previousSimulation.custom : [];
+  const custom = [];
+  let selectedCustom = null;
+  rawCustom.forEach((value, index) => {
+    if (typeof value !== 'string' || !value.trim()) return;
+    if (previousSimulation.selection === `custom:${index}`) selectedCustom = `custom:${custom.length}`;
+    custom.push(value);
+  });
+  const candidate = selectedCustom ?? (typeof previousSimulation.selection === 'string' && previousSimulation.selection.startsWith('standard:') ? previousSimulation.selection : 'random');
+  const selection = simulationChoices(custom).some(item => item.id === candidate) ? candidate : 'random';
+  const settings = saved.settings || {};
+  const times = (section, defaults, max) => normalizeTime(section?.minutes ?? defaults.minutes, section?.seconds ?? defaults.seconds, max);
+  const rest = normalizeTime(saved.sparring?.restMinutes ?? base.sparring.restMinutes, saved.sparring?.restSeconds ?? base.sparring.restSeconds, 30);
+  return {
+    mode: choice(saved.mode, ['drill', 'sparring', 'simulation', 'infinite'], base.mode),
+    settings: {
+      language: choice(settings.language, ['pt-BR', 'en'], base.settings.language),
+      bellType: choice(settings.bellType, [...Object.keys(FILE_SOUNDS), 'ring', 'double', 'vintage'], base.settings.bellType),
+      ...Object.fromEntries(['audioEnabled', 'countdownBeeps', 'wakeLockEnabled'].map(key => [key, typeof settings[key] === 'boolean' ? settings[key] : base.settings[key]]))
+    },
+    drill: { athleteCount, sets: int(saved.drill?.sets, 1, 10, base.drill.sets),
+      prep: prep(saved.drill?.prep, [0,3,5,10,15,20,30], base.drill.prep),
+      ...times(saved.drill, base.drill, 60), athletes: assignUniqueColors(athletes, athleteCount, PALETTE) },
+    sparring: { rounds: int(saved.sparring?.rounds, 1, 10, base.sparring.rounds),
+      prep: prep(saved.sparring?.prep, [0,5,10,15,30], base.sparring.prep), ...times(saved.sparring, base.sparring, 60),
+      restMinutes: rest.minutes, restSeconds: rest.seconds },
+    simulation: { prep: prep(previousSimulation.prep, [0,3,5,10,15,20,30], base.simulation.prep),
+      ...times(previousSimulation, base.simulation, 60), custom, selection,
+      athleteIndex: previousSimulation.athleteIndex === 0 || previousSimulation.athleteIndex === 1 ? previousSimulation.athleteIndex : null,
+      athletes: assignUniqueColors(simulationAthletes, 2, PALETTE) }
+  };
+}
+
 function loadState() {
+  let raw;
   try {
-    let raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      for (const key of LEGACY_KEYS) {
-        raw = localStorage.getItem(key);
-        if (raw) break;
-      }
+    raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) for (const key of LEGACY_KEYS) {
+      raw = localStorage.getItem(key);
+      if (raw) break;
     }
-    if (!raw) return defaultState();
-
-    const saved = JSON.parse(raw);
-    const base = defaultState();
-    const athletes = base.drill.athletes.map((athlete, index) => {
-      const previous = saved.drill?.athletes?.[index] || {};
-      const techniques = Array.isArray(previous.techniques)
-        ? previous.techniques.map(String).map(value => value.trim()).filter(Boolean).slice(0, 20)
-        : [];
-      return { ...athlete, ...previous, techniques };
-    });
-
-    const previousSimulation = saved.simulation || {};
-    const simulationAthletes = base.simulation.athletes.map((athlete, index) => {
-      const previous = previousSimulation.athletes?.[index] || {};
-      return { name:typeof previous.name === 'string' ? previous.name : athlete.name, color:previous.color || athlete.color };
-    });
-    const custom = Array.isArray(previousSimulation.custom)
-      ? previousSimulation.custom.filter(value => typeof value === 'string' && value.trim()) : [];
-    const selection = simulationChoices(custom).some(choice => choice.id === previousSimulation.selection)
-      ? previousSimulation.selection : 'random';
-
-    return {
-      ...base,
-      ...saved,
-      settings: { ...base.settings, ...saved.settings },
-      drill: {
-        ...base.drill,
-        ...saved.drill,
-        athletes: assignUniqueColors(athletes, saved.drill?.athleteCount || 2, PALETTE)
-      },
-      sparring: { ...base.sparring, ...saved.sparring },
-      simulation: {
-        ...base.simulation, ...previousSimulation, custom, selection,
-        athleteIndex: previousSimulation.athleteIndex === 0 || previousSimulation.athleteIndex === 1 ? previousSimulation.athleteIndex : null,
-        athletes: assignUniqueColors(simulationAthletes, 2, PALETTE)
-      }
-    };
-  } catch {
-    return defaultState();
-  }
+  } catch { storageUnavailable = true; return defaultState(); }
+  try { return sanitizeState(raw ? JSON.parse(raw) : null); }
+  catch { return defaultState(); }
 }
 
 function saveState() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  catch { storageUnavailable = true; }
+  if (storageUnavailable && !storageWarned && typeof document !== 'undefined' && $('toast')) {
+    storageWarned = true;
+    toast(t('storageWarning'), 5000);
+  }
 }
 
 function escapeHtml(value) {
@@ -165,16 +235,19 @@ function escapeHtml(value) {
   }[char]));
 }
 
-function toast(message) {
+function toast(message, duration = 1800) {
   const element = $('toast');
   element.textContent = message;
   element.hidden = false;
   clearTimeout(toast.timer);
-  toast.timer = setTimeout(() => { element.hidden = true; }, 1800);
+  toast.timer = setTimeout(() => { element.hidden = true; }, duration);
 }
 
 function applyLanguage() {
   document.documentElement.lang = state.settings.language;
+  document.title = t('pageTitle');
+  document.querySelector('meta[name=description]').content = t('description');
+  document.querySelectorAll('[data-i18n-label]').forEach(element => element.setAttribute('aria-label', t(element.dataset.i18nLabel)));
   document.querySelectorAll('[data-i18n]').forEach(element => {
     element.textContent = t(element.dataset.i18n);
   });
@@ -191,61 +264,87 @@ function applyLanguage() {
   runner.render();
 }
 
+function updateMarkup(element, markup) {
+  if (element.dataset.renderedMarkup === markup) return;
+  const active = document.activeElement;
+  const focused = element.contains(active) ? Array.from(element.querySelectorAll('button')).indexOf(active) : -1;
+  element.innerHTML = markup;
+  element.dataset.renderedMarkup = markup;
+  if (focused >= 0) {
+    const buttons = element.querySelectorAll('button');
+    const replacement = buttons[Math.min(focused, buttons.length - 1)];
+    if (replacement && !replacement.disabled) replacement.focus({ preventScroll:true });
+  }
+}
+
+function updateName(input, value) {
+  if (input.value !== value && document.activeElement !== input) input.value = value;
+}
+
 function renderAthletes() {
   const container = $('athletesContainer');
-  container.innerHTML = '';
   const count = Number(state.drill.athleteCount);
-
+  while (container.children.length > count) {
+    const card = container.lastElementChild;
+    const input = card.querySelector('[data-tech]');
+    techniqueDrafts.set(Number(input.dataset.tech), input.value);
+    card.remove();
+  }
   for (let index = 0; index < count; index += 1) {
     const athlete = state.drill.athletes[index];
-    const card = document.createElement('div');
-    card.className = 'athlete-card';
+    let card = container.children[index];
+    if (!card) {
+      card = document.createElement('div');
+      card.className = 'athlete-card';
+      card.innerHTML = `<div class="athlete-top"><div><div class="athlete-number"></div>
+        <label class="field"><span></span><input data-name="${index}"></label></div>
+        <div class="color-picker"></div></div><div class="tech-box">
+        <div class="tech-box-header"><span></span><small></small></div>
+        <div class="tech-custom"><input data-tech="${index}"><button data-add="${index}" type="button"></button></div>
+        <div class="tech-chips"></div></div>`;
+      card.querySelector('[data-tech]').value = techniqueDrafts.get(index) || '';
+      techniqueDrafts.delete(index);
+      container.appendChild(card);
+    }
     card.style.setProperty('--athlete-color', athlete.color);
+    card.querySelector('.athlete-number').textContent = `${t('athlete')} ${index + 1}`;
+    card.querySelector('.field span').textContent = t('name');
+    updateName(card.querySelector('[data-name]'), athlete.name);
     const used = new Set(state.drill.athletes.slice(0, count).map((item, itemIndex) => itemIndex === index ? null : item.color));
-
-    card.innerHTML = `
-      <div class="athlete-top">
-        <div>
-          <div class="athlete-number">${t('athlete')} ${index + 1}</div>
-          <label class="field"><span>${t('name')}</span><input data-name="${index}" value="${escapeHtml(athlete.name)}"></label>
-        </div>
-        <div class="color-picker">
-          ${PALETTE.map(color => `<button class="color-dot" data-color="${color}" data-athlete="${index}" style="--dot:${color}" aria-pressed="${athlete.color === color}" ${used.has(color) ? 'disabled' : ''}></button>`).join('')}
-        </div>
-      </div>
-      <div class="tech-box">
-        <div class="tech-box-header"><span>${t('technique')}</span><small>${t('techniqueOptional')}</small></div>
-        <div class="tech-custom"><input data-tech="${index}" placeholder="${t('techniquePlaceholder')}"><button data-add="${index}">${t('add')}</button></div>
-        <div class="tech-chips">
-          ${athlete.techniques.length
-            ? athlete.techniques.map((technique, techniqueIndex) => `<span class="tech-chip"><b>${techniqueIndex + 1}</b>${escapeHtml(technique)}<button data-remove="${techniqueIndex}" data-athlete="${index}" aria-label="Remover">×</button></span>`).join('')
-            : `<span class="empty-tech">${t('noTechnique')}</span>`}
-        </div>
-      </div>`;
-    container.appendChild(card);
+    updateMarkup(card.querySelector('.color-picker'), PALETTE.map(color => `<button type="button" class="color-dot" data-color="${color}" data-athlete="${index}" style="--dot:${color}" aria-label="${color}" aria-pressed="${athlete.color === color}" ${used.has(color) ? 'disabled' : ''}></button>`).join(''));
+    card.querySelector('.tech-box-header span').textContent = t('technique');
+    card.querySelector('.tech-box-header small').textContent = t('techniqueOptional');
+    const input = card.querySelector('[data-tech]');
+    input.placeholder = t('techniquePlaceholder');
+    input.setAttribute('aria-label', t('techniquePlaceholder'));
+    card.querySelector('[data-add]').textContent = t('add');
+    updateMarkup(card.querySelector('.tech-chips'), athlete.techniques.length
+      ? athlete.techniques.map((technique, techniqueIndex) => `<span class="tech-chip"><b>${techniqueIndex + 1}</b><span class="chip-text">${escapeHtml(technique)}</span><button type="button" data-remove="${techniqueIndex}" data-athlete="${index}" aria-label="${t('removeTechnique')}">×</button></span>`).join('')
+      : `<span class="empty-tech">${t('noTechnique')}</span>`);
   }
 }
 
 function renderSimulationAthletes() {
   const container = $('simulationAthletes');
-  container.innerHTML = '';
   state.simulation.athletes.forEach((athlete, index) => {
-    const card = document.createElement('div');
-    card.className = 'athlete-card';
+    let card = container.children[index];
+    if (!card) {
+      card = document.createElement('div');
+      card.className = 'athlete-card';
+      card.innerHTML = `<div class="athlete-top"><div><div class="athlete-number"></div>
+        <label class="field"><span></span><input data-simulation-name="${index}"></label></div>
+        <div class="color-picker"></div></div>
+        <label class="simulation-target"><input type="checkbox" data-simulation-target="${index}"><span></span></label>`;
+      container.appendChild(card);
+    }
     card.style.setProperty('--athlete-color', athlete.color);
+    card.querySelector('.athlete-number').textContent = `${t('athlete')} ${index + 1}`;
+    card.querySelector('.field span').textContent = t('name');
+    updateName(card.querySelector('[data-simulation-name]'), athlete.name);
     const otherColor = state.simulation.athletes[1 - index].color;
-    card.innerHTML = `
-      <div class="athlete-top">
-        <div>
-          <div class="athlete-number">${t('athlete')} ${index + 1}</div>
-          <label class="field"><span>${t('name')}</span><input data-simulation-name="${index}" value="${escapeHtml(athlete.name)}"></label>
-        </div>
-        <div class="color-picker">
-          ${PALETTE.map(color => `<button type="button" class="color-dot" data-simulation-color="${color}" data-simulation-athlete="${index}" style="--dot:${color}" aria-label="${color}" aria-pressed="${athlete.color === color}" ${otherColor === color ? 'disabled' : ''}></button>`).join('')}
-        </div>
-      </div>
-      <label class="simulation-target"><input type="checkbox" data-simulation-target="${index}" ${state.simulation.athleteIndex === index ? 'checked' : ''}><span>${t('simulationTarget')}</span></label>`;
-    container.appendChild(card);
+    updateMarkup(card.querySelector('.color-picker'), PALETTE.map(color => `<button type="button" class="color-dot" data-simulation-color="${color}" data-simulation-athlete="${index}" style="--dot:${color}" aria-label="${color}" aria-pressed="${athlete.color === color}" ${otherColor === color ? 'disabled' : ''}></button>`).join(''));
+    card.querySelector('[data-simulation-target]').checked = state.simulation.athleteIndex === index;
+    card.querySelector('.simulation-target span').textContent = t('simulationTarget');
   });
 }
 
@@ -265,14 +364,14 @@ function renderSimulationSituations() {
   select.value = state.simulation.selection;
   if (!select.value) select.value = 'random';
   $('simulationCustomList').innerHTML = state.simulation.custom.length
-    ? state.simulation.custom.map((situation, index) => `<span class="tech-chip">${escapeHtml(situation)}<button type="button" data-remove-situation="${index}" aria-label="${t('removeSituation')}">×</button></span>`).join('')
+    ? state.simulation.custom.map((situation, index) => `<span class="tech-chip"><span class="chip-text">${escapeHtml(situation)}</span><button type="button" data-remove-situation="${index}" aria-label="${t('removeSituation')}">×</button></span>`).join('')
     : `<span class="empty-tech">${t('noSituation')}</span>`;
 }
 
 function addSimulationSituation() {
   const input = $('simulationCustomInput');
-  const value = input.value;
-  if (!value.trim()) return;
+  const value = input.value.trim();
+  if (!value) return;
   if (state.simulation.custom.some(item => item.trim().toLowerCase() === value.trim().toLowerCase())) {
     toast(t('duplicateSituation'));
     return;
@@ -316,21 +415,28 @@ function collectSetup() {
   state.drill.athleteCount = Number($('athleteCount').value);
   state.drill.sets = Number($('drillSets').value);
   state.drill.prep = Number($('drillPrep').value);
-  state.drill.minutes = Number($('drillMinutes').value) || 0;
-  state.drill.seconds = Number($('drillSeconds').value) || 0;
   state.sparring.rounds = Number($('sparringRounds').value);
   state.sparring.prep = Number($('sparringPrep').value);
-  state.sparring.minutes = Number($('sparringMinutes').value) || 0;
-  state.sparring.seconds = Number($('sparringSeconds').value) || 0;
-  state.sparring.restMinutes = Number($('restMinutes').value) || 0;
-  state.sparring.restSeconds = Number($('restSeconds').value) || 0;
   state.simulation.prep = Number($('simulationPrep').value);
-  state.simulation.minutes = Number($('simulationMinutes').value) || 0;
-  state.simulation.seconds = Number($('simulationSeconds').value) || 0;
+  let adjusted = false;
+  for (const [section, prefix, max, minutesKey, secondsKey] of [
+    ['drill', 'drill', 60, 'minutes', 'seconds'], ['sparring', 'sparring', 60, 'minutes', 'seconds'],
+    ['sparring', 'rest', 30, 'restMinutes', 'restSeconds'], ['simulation', 'simulation', 60, 'minutes', 'seconds']
+  ]) {
+    const m = $(`${prefix}Minutes`), sec = $(`${prefix}Seconds`);
+    const normalized = normalizeTime(m.value, sec.value, max);
+    adjusted ||= m.validity.badInput || sec.validity.badInput || Number(m.value) !== normalized.minutes || Number(sec.value) !== normalized.seconds;
+    state[section][minutesKey] = normalized.minutes;
+    state[section][secondsKey] = normalized.seconds;
+    m.value = normalized.minutes;
+    sec.value = normalized.seconds;
+  }
   saveState();
+  if (adjusted) toast(t('timeAdjusted'));
 }
 
 function setMode(mode) {
+  if (!['drill', 'sparring', 'simulation', 'infinite'].includes(mode)) mode = 'drill';
   state.mode = mode;
   ['drill', 'sparring', 'simulation', 'infinite'].forEach(name => {
     $(`${name}Setup`).hidden = name !== mode;
@@ -339,15 +445,28 @@ function setMode(mode) {
   saveState();
 }
 
+const LOCAL_SOUNDS = Object.fromEntries(Object.entries(FILE_SOUNDS).map(([key, url]) => [key, `/assets/audio/${url.split('/').pop()}`]));
 const audio = {
   ctx: null,
   players: new Map(),
+  local: new Set(),
+  generation: 0,
+  bellUntil: 0,
+  active: null,
+  doubleTimer: 0,
+
+  async detectLocal() {
+    await Promise.allSettled(Object.entries(LOCAL_SOUNDS).map(async ([key, url]) => {
+      const response = await fetch(url, { method:'HEAD' });
+      if (response.ok && /^audio\//i.test(response.headers.get('content-type') || '')) this.local.add(key);
+    }));
+  },
 
   ensure() {
     if (!state.settings.audioEnabled) return;
     try {
       this.ctx ||= new (window.AudioContext || window.webkitAudioContext)();
-      if (this.ctx.state === 'suspended') this.ctx.resume();
+      if (this.ctx.state === 'suspended' || this.ctx.state === 'interrupted') this.ctx.resume()?.catch(() => {});
     } catch {}
   },
 
@@ -355,17 +474,20 @@ const audio = {
     if (!state.settings.audioEnabled) return;
     this.ensure();
     if (!this.ctx) return;
-    const oscillator = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-    oscillator.frequency.value = freq;
-    gain.gain.setValueAtTime(0.12, this.ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
-    oscillator.connect(gain).connect(this.ctx.destination);
-    oscillator.start();
-    oscillator.stop(this.ctx.currentTime + duration);
+    try {
+      const oscillator = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      oscillator.frequency.value = freq;
+      gain.gain.setValueAtTime(0.12, this.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+      oscillator.connect(gain).connect(this.ctx.destination);
+      oscillator.start();
+      oscillator.stop(this.ctx.currentTime + duration);
+    } catch {}
   },
 
   beep() {
+    if (Date.now() < this.bellUntil || (this.active && !this.active.paused && !this.active.ended)) return;
     this.tone(1050, 0.07);
   },
 
@@ -373,68 +495,147 @@ const audio = {
     if (!FILE_SOUNDS[key]) return null;
     let player = this.players.get(key);
     if (!player) {
-      player = new Audio(FILE_SOUNDS[key]);
+      player = new Audio(this.local.has(key) ? LOCAL_SOUNDS[key] : FILE_SOUNDS[key]);
       player.preload = 'auto';
       this.players.set(key, player);
     }
     return player;
   },
 
-  playFile(key) {
+  // Run inside the actual tap, before awaiting fullscreen (important on iOS).
+  prime() {
+    this.ensure();
     if (!state.settings.audioEnabled) return;
-    const player = this.filePlayer(key);
-    if (!player) return;
     try {
-      player.pause();
-      player.currentTime = 0;
-      const promise = player.play();
-      if (promise?.catch) promise.catch(() => {});
+      const player = this.filePlayer(state.settings.bellType);
+      if (!player || player === this.active && !player.paused) return;
+      const token = this.generation;
+      player.muted = true;
+      const finish = () => {
+        if (token !== this.generation) return;
+        player.pause();
+        try { player.currentTime = 0; } catch {}
+        player.muted = false;
+      };
+      Promise.resolve(player.play()).then(finish, finish);
     } catch {}
+  },
+
+  stop() {
+    this.generation += 1;
+    clearTimeout(this.doubleTimer);
+    for (const player of this.players.values()) {
+      player.onerror = null;
+      player.pause();
+      player.muted = false;
+    }
+    this.active = null;
+    this.bellUntil = 0;
+  },
+
+  playFile(key) {
+    const token = this.generation;
+    let fallbackUsed = false;
+    let player;
+    const fallback = () => {
+      if (fallbackUsed || token !== this.generation) return;
+      fallbackUsed = true;
+      if (player) { player.onerror = null; player.pause(); }
+      this.active = null;
+      this.bellUntil = Date.now() + 300;
+      this.tone(660, 0.22);
+    };
+    try {
+      player = this.filePlayer(key);
+      if (!player) return fallback();
+      this.active = player;
+      player.onerror = fallback;
+      player.pause();
+      player.muted = false;
+      player.currentTime = 0;
+      // A blocked or very slow resource must not leave the timer silent.
+      const timeout = setTimeout(fallback, 1500);
+      Promise.resolve(player.play()).then(() => clearTimeout(timeout), () => { clearTimeout(timeout); fallback(); });
+    } catch { fallback(); }
   },
 
   bell() {
     if (!state.settings.audioEnabled) return;
+    this.stop();
+    this.ensure();
+    this.bellUntil = Date.now() + 350;
     const selected = state.settings.bellType;
-    if (FILE_SOUNDS[selected]) {
-      this.playFile(selected);
-      return;
-    }
+    if (FILE_SOUNDS[selected]) return this.playFile(selected);
     this.tone(selected === 'vintage' ? 520 : selected === 'double' ? 760 : 660, 0.22);
-    if (selected === 'double') setTimeout(() => this.tone(760, 0.18), 120);
+    if (selected === 'double') this.doubleTimer = setTimeout(() => this.tone(760, 0.18), 120);
   }
 };
 
+// Keep a single request in flight; release the exact acquired lock, never a newer one.
+let wakeRequest = null;
+let wakeGeneration = 0;
 async function requestWakeLock() {
-  if (!state.settings.wakeLockEnabled || !('wakeLock' in navigator)) return;
-  try { wakeLock = await navigator.wakeLock.request('screen'); } catch {}
+  if (!runner.running || !state.settings.wakeLockEnabled || !navigator.wakeLock || document.visibilityState !== 'visible') return;
+  if (wakeLock && !wakeLock.released || wakeRequest) return;
+  const generation = wakeGeneration;
+  const pending = (async () => {
+    try {
+      const lock = await navigator.wakeLock.request('screen');
+      if (generation !== wakeGeneration || !runner.running || !state.settings.wakeLockEnabled || document.visibilityState !== 'visible') {
+        await lock.release();
+        return;
+      }
+      wakeLock = lock;
+      lock.addEventListener('release', () => { if (wakeLock === lock) wakeLock = null; }, { once:true });
+    } catch {}
+  })();
+  wakeRequest = pending;
+  await pending;
+  if (wakeRequest === pending) wakeRequest = null;
+  // A pause/resume may have invalidated the pending request before it resolved.
+  if (generation !== wakeGeneration && runner.running) requestWakeLock();
 }
 
 async function releaseWakeLock() {
-  try { await wakeLock?.release(); } catch {}
+  wakeGeneration += 1;
+  const lock = wakeLock;
   wakeLock = null;
+  try { await lock?.release(); } catch {}
 }
 
-class TimerRunner {
-  constructor() {
+export class TimerRunner {
+  constructor({ now = () => Date.now(), schedule = callback => document.visibilityState === 'hidden'
+    ? { id:setTimeout(callback, 100), timeout:true } : { id:requestAnimationFrame(callback), timeout:false },
+    cancel = task => task.timeout ? clearTimeout(task.id) : cancelAnimationFrame(task.id),
+    ring = () => audio.bell(), beep = () => audio.beep(),
+    beepsEnabled = () => state.settings.countdownBeeps,
+    lock = requestWakeLock, unlock = releaseWakeLock,
+    onDone = () => { $('announcement').textContent = t('sessionDone'); showImmersiveControls(); },
+    onReset = restart => { $('announcement').textContent = ''; audio.stop(); if (restart) audio.prime(); },
+    } = {}) {
+    Object.assign(this, { now, schedule, cancel, ring, beep, beepsEnabled, lock, unlock, onDone, onReset });
     this.plan = [];
     this.index = 0;
     this.running = false;
     this.remainingMs = 0;
     this.elapsedMs = 0;
-    this.frame = 0;
+    this.frame = null;
     this.mode = 'drill';
     this.controlState = 'start';
     this.lastBeepSecond = null;
+    this.planFactory = null;
   }
 
   current() { return this.plan[this.index]; }
 
-  load(plan, mode) {
+  load(plan, mode, planFactory = null) {
+    if (this.running) this.unlock();
     this.stopLoop();
     this.running = false;
     this.plan = Array.isArray(plan) ? plan : [];
     this.index = 0;
     this.mode = mode;
+    this.planFactory = planFactory;
     this.remainingMs = mode === 'infinite' ? 0 : (this.plan[0]?.duration || 0) * 1000;
     this.elapsedMs = 0;
     this.controlState = 'start';
@@ -443,59 +644,55 @@ class TimerRunner {
   }
 
   stopLoop() {
-    if (this.frame) cancelAnimationFrame(this.frame);
-    this.frame = 0;
+    if (this.frame !== null) this.cancel(this.frame);
+    this.frame = null;
   }
 
-  play() {
+  play({ initialBell = false } = {}) {
     if (!this.current() || this.controlState === 'done' || this.running) return;
     this.running = true;
-    if (this.mode === 'infinite') this.startedAt = performance.now() - this.elapsedMs;
-    else this.endAt = performance.now() + this.remainingMs;
+    const now = this.now();
+    if (this.mode === 'infinite') this.startedAt = now - this.elapsedMs;
+    else this.endAt = now + this.remainingMs;
     this.controlState = 'pause';
-    this.lastBeepSecond = null;
-    requestWakeLock();
+    this.lock();
+    this.update(now, initialBell);
     this.loop();
-    this.render();
   }
 
   pause() {
     if (!this.running) return;
-    if (this.mode === 'infinite') this.elapsedMs = Math.max(0, performance.now() - this.startedAt);
-    else this.remainingMs = Math.max(0, this.endAt - performance.now());
+    // Reconcile first, including when the click arrives immediately after suspension.
+    this.update(this.now(), true);
+    if (!this.running) return;
     this.running = false;
     this.stopLoop();
     this.controlState = 'continue';
-    releaseWakeLock();
+    this.unlock();
     this.render();
   }
 
   toggle() {
     if (this.running) this.pause();
+    else if (this.controlState === 'done') this.reset();
     else this.play();
   }
 
   loop() {
     this.stopLoop();
-    const tick = now => {
+    if (!this.running) return;
+    this.frame = this.schedule(() => {
+      this.frame = null;
       if (!this.running) return;
+      this.update(this.now());
+      this.loop();
+    });
+  }
 
-      if (this.mode === 'infinite') {
-        this.elapsedMs = Math.max(0, now - this.startedAt);
-        this.render();
-        this.frame = requestAnimationFrame(tick);
-        return;
-      }
-
-      this.remainingMs = Math.max(0, this.endAt - now);
-      this.render();
-      if (this.remainingMs <= 0) {
-        this.completePhase();
-        return;
-      }
-      this.frame = requestAnimationFrame(tick);
-    };
-    this.frame = requestAnimationFrame(tick);
+  reconcile() {
+    if (!this.running) return;
+    this.update(this.now());
+    this.loop();
   }
 
   shouldRingAtTransition(finished, next) {
@@ -506,50 +703,76 @@ class TimerRunner {
     return finished?.kind !== 'techniqueCue';
   }
 
-  completePhase() {
-    this.running = false;
-    this.stopLoop();
-    const finished = this.current();
-    const next = this.plan[this.index + 1];
-
-    if (!next) {
-      // Final de ciclo: o sinal de encerramento deve ocorrer sempre uma unica vez.
-      audio.bell();
-      this.controlState = 'done';
+  update(now = this.now(), suppressBeep = false) {
+    if (!this.running) return;
+    if (this.mode === 'infinite') {
+      this.elapsedMs = Math.max(this.elapsedMs, now - this.startedAt);
       this.render();
-      $('announcement').textContent = t('sessionDone');
-      releaseWakeLock();
       return;
     }
-
-    if (this.shouldRingAtTransition(finished, next)) audio.bell();
-    this.index += 1;
-    this.remainingMs = (this.current()?.duration || 0) * 1000;
-    this.lastBeepSecond = null;
+    let transition = false;
+    let ring = false;
+    // Anchor every phase to the previous deadline rather than the delayed callback.
+    // Only the transition into the CURRENT phase (or end) is audible after a gap.
+    while (now >= this.endAt) {
+      const finished = this.current();
+      const next = this.plan[this.index + 1];
+      if (!next) {
+        this.running = false;
+        this.stopLoop();
+        this.remainingMs = 0;
+        this.ring();
+        this.controlState = 'done';
+        this.unlock();
+        this.render();
+        this.onDone();
+        return;
+      }
+      ring = this.shouldRingAtTransition(finished, next);
+      transition = true;
+      this.index += 1;
+      this.endAt += next.duration * 1000;
+      this.lastBeepSecond = null;
+    }
+    this.remainingMs = Math.max(0, this.endAt - now);
+    if (transition && ring) this.ring();
+    const seconds = Math.ceil(this.remainingMs / 1000);
+    if (!['techniqueCue', 'simulationCue'].includes(this.current()?.kind) && seconds >= 1 && seconds <= 3 && seconds !== this.lastBeepSecond) {
+      this.lastBeepSecond = seconds;
+      if (!suppressBeep && !(transition && ring) && this.beepsEnabled()) this.beep();
+    }
     this.render();
-    this.play();
+  }
+
+  canGo(delta) {
+    return this.mode !== 'infinite' && this.mode !== 'simulation' && this.controlState !== 'done'
+      && this.index + delta >= 0 && this.index + delta < this.plan.length;
   }
 
   go(delta) {
-    if (this.mode === 'infinite') return;
-    const wasRunning = this.running;
-    if (this.running) this.pause();
-    this.index = Math.max(0, Math.min(this.plan.length - 1, this.index + delta));
-    this.remainingMs = (this.current()?.duration || 0) * 1000;
+    if (this.running) this.update(this.now(), true);
+    if (!this.canGo(delta)) return;
+    this.index += delta;
+    this.remainingMs = this.current().duration * 1000;
     this.lastBeepSecond = null;
-    this.controlState = wasRunning ? 'continue' : 'continue';
-    this.render();
-    if (wasRunning) this.play();
+    if (this.running) {
+      this.endAt = this.now() + this.remainingMs;
+      this.update(this.now());
+      this.loop();
+    } else this.render();
   }
 
   reset() {
-    if (this.running) this.pause();
-    this.index = 0;
-    this.elapsedMs = 0;
-    this.remainingMs = this.mode === 'infinite' ? 0 : (this.current()?.duration || 0) * 1000;
-    this.controlState = 'start';
-    this.lastBeepSecond = null;
-    this.render();
+    const restart = this.controlState === 'done';
+    const mode = this.mode;
+    const factory = this.planFactory;
+    const plan = factory ? factory() : this.plan;
+    this.onReset(restart);
+    this.load(plan, mode, factory);
+    if (!restart) return;
+    const initialBell = ['drill', 'sparring'].includes(plan[0]?.kind);
+    if (initialBell) this.ring();
+    this.play({ initialBell });
   }
 
   render() {
@@ -557,30 +780,15 @@ class TimerRunner {
     if (!phase || !$('timerScreen')) return;
 
     const total = Math.max(1, (phase.duration || 1) * 1000);
-    const seconds = Math.ceil(this.remainingMs / 1000);
     const isDone = this.controlState === 'done' && this.mode !== 'infinite';
     $('clock').textContent = isDone
       ? t('phaseEnd')
-      : this.mode === 'infinite' ? formatTime(this.elapsedMs / 1000) : formatTime(this.remainingMs / 1000);
+      : this.mode === 'infinite' ? formatTime(this.elapsedMs / 1000, true) : formatTime(this.remainingMs / 1000);
     $('phaseBarFill').style.width = isDone
       ? '100%'
       : this.mode === 'infinite'
         ? '0%'
         : `${Math.min(100, Math.max(0, (1 - this.remainingMs / total) * 100))}%`;
-
-    if (
-      this.running &&
-      this.mode !== 'infinite' &&
-      state.settings.countdownBeeps &&
-      phase.kind !== 'techniqueCue' &&
-      phase.kind !== 'simulationCue' &&
-      seconds >= 1 &&
-      seconds <= 3 &&
-      seconds !== this.lastBeepSecond
-    ) {
-      this.lastBeepSecond = seconds;
-      audio.beep();
-    }
 
     let background = '#050608';
     let label = '';
@@ -620,20 +828,17 @@ class TimerRunner {
     const screen = $('timerScreen');
     screen.style.setProperty('--timer-bg', background);
     screen.style.setProperty('--timer-fg', foreground);
+    screen.style.setProperty('--timer-fg-small', accessibleTextColor(background));
+    screen.style.setProperty('--timer-button-text', accessibleTextColor(foreground));
     $('phaseLabel').textContent = label;
     $('phaseProgress').textContent = progress;
     $('timerAthlete').textContent = athlete;
     $('currentTechnique').textContent = !isDone && ['drill', 'simulationCue', 'simulation'].includes(phase.kind) ? technique : '';
     screen.dataset.mode = this.mode;
     screen.dataset.phase = isDone ? 'done' : phase.kind;
-    if (this.mode === 'sparring') {
-      $('previousPhase').setAttribute('aria-label', t('previousStage'));
-      $('nextPhase').setAttribute('aria-label', t('nextStage'));
-      $('immersivePreviousPhase').setAttribute('aria-label', t('previousStage'));
-      $('immersiveNextPhase').setAttribute('aria-label', t('nextStage'));
-    } else {
-      $('previousPhase').setAttribute('aria-label', 'Anterior');
-      $('nextPhase').setAttribute('aria-label', 'Próximo');
+    for (const [id, delta, label] of [['previousPhase', -1, 'previousStage'], ['nextPhase', 1, 'nextStage'], ['immersivePreviousPhase', -1, 'previousStage'], ['immersiveNextPhase', 1, 'nextStage']]) {
+      $(id).disabled = !this.canGo(delta);
+      $(id).setAttribute('aria-label', t(label));
     }
 
     const cueVisible = !isDone && phase.kind === 'techniqueCue' && Boolean(technique);
@@ -641,7 +846,9 @@ class TimerRunner {
     $('techniqueAthlete').textContent = cueVisible ? athlete : '';
     $('techniqueText').textContent = cueVisible ? technique : '';
     $('clock').hidden = cueVisible || (!isDone && phase.kind === 'simulationCue');
-    $('playPause').textContent = t(this.controlState);
+    $('playPause').textContent = t(isDone ? 'resetSession' : this.controlState);
+    $('immersiveReset').hidden = !isDone;
+    $('resetTimer').hidden = isDone;
 
     const immersiveToggle = $('immersivePlayPause');
     if (immersiveToggle) {
@@ -655,11 +862,13 @@ class TimerRunner {
 
 const runner = new TimerRunner();
 
-function prepareTimer(plan, mode) {
-  $('settingsMenu').hidden = true;
+function prepareTimer(plan, mode, planFactory = null) {
+  closeSettings();
+  $('updateNotice').hidden = true;
+  $('announcement').textContent = '';
   $('timerScreen').hidden = false;
   document.body.style.overflow = 'hidden';
-  runner.load(plan, mode);
+  runner.load(plan, mode, planFactory);
   $('previousPhase').hidden = mode === 'infinite' || mode === 'simulation';
   $('nextPhase').hidden = mode === 'infinite' || mode === 'simulation';
   $('immersivePreviousPhase').hidden = mode !== 'sparring';
@@ -698,12 +907,14 @@ function showImmersiveControls() {
   immersiveControlsTimer = setTimeout(hideImmersiveControls, 2000);
 }
 
-async function startPreparedTimer(plan, mode) {
-  prepareTimer(plan, mode);
+async function startPreparedTimer(plan, mode, planFactory = null) {
+  if (updateApplying || !$('timerScreen').hidden) return;
+  prepareTimer(plan, mode, planFactory);
   // Regra principal: o cronômetro NÃO começa antes da tentativa de fullscreen terminar.
   await enterImmersive();
+  if ($('timerScreen').hidden) return;
   if (['drill', 'sparring'].includes(plan[0]?.kind)) audio.bell();
-  runner.play();
+  runner.play({ initialBell: ['drill', 'sparring'].includes(plan[0]?.kind) });
 }
 
 function leaveTimer() {
@@ -711,6 +922,8 @@ function leaveTimer() {
   exitImmersive();
   $('timerScreen').hidden = true;
   document.body.style.overflow = '';
+  audio.stop();
+  refreshUpdateNotice();
 }
 
 async function startDrill() {
@@ -726,7 +939,7 @@ async function startDrill() {
       techniques: [...athlete.techniques]
     }));
 
-  audio.ensure();
+  audio.prime();
   const plan = buildDrillPlan({
     athletes,
     workSeconds,
@@ -743,7 +956,7 @@ async function startSparring() {
   const roundSeconds = state.sparring.minutes * 60 + state.sparring.seconds;
   if (roundSeconds <= 0) return toast(t('roundTimeRequired'));
   const restSeconds = state.sparring.restMinutes * 60 + state.sparring.restSeconds;
-  audio.ensure();
+  audio.prime();
   await startPreparedTimer(buildSparringPlan({
     prepSeconds: state.sparring.prep,
     roundSeconds,
@@ -759,17 +972,16 @@ async function startSimulation() {
   const athletes = state.simulation.athletes.map((athlete, index) => ({
     ...athlete, name:athlete.name.trim() || `${t('athlete')} ${index + 1}`
   }));
-  audio.ensure();
-  const plan = buildSimulationPlan({
-    athletes, workSeconds, prepSeconds:state.simulation.prep,
-    custom:state.simulation.custom, selection:state.simulation.selection,
-    athleteIndex:state.simulation.athleteIndex, language:state.settings.language
-  });
-  await startPreparedTimer(plan, 'simulation');
+  audio.prime();
+  const options = { athletes, workSeconds, prepSeconds:state.simulation.prep,
+    custom:[...state.simulation.custom], selection:state.simulation.selection,
+    athleteIndex:state.simulation.athleteIndex, language:state.settings.language };
+  const factory = () => buildSimulationPlan(options);
+  await startPreparedTimer(factory(), 'simulation', factory);
 }
 
 async function startInfinite() {
-  audio.ensure();
+  audio.prime();
   await startPreparedTimer([{ kind:'infinite', duration:0 }], 'infinite');
 }
 
@@ -788,14 +1000,20 @@ function bind() {
 
   $('settingsToggle').onclick = event => {
     event.stopPropagation();
-    $('settingsMenu').hidden = !$('settingsMenu').hidden;
+    if (!$('settingsMenu').hidden) closeSettings();
+    else { $('settingsMenu').hidden = false; $('settingsToggle').setAttribute('aria-expanded', 'true'); }
   };
-  document.addEventListener('click', () => { $('settingsMenu').hidden = true; });
+  document.addEventListener('click', closeSettings);
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !$('settingsMenu').hidden) { closeSettings(); $('settingsToggle').focus(); }
+  });
   $('settingsMenu').onclick = event => event.stopPropagation();
 
   ['audioEnabled', 'countdownBeeps', 'wakeLockEnabled'].forEach(id => {
     $(id).onchange = () => {
       state.settings[id] = $(id).checked;
+      if (id === 'wakeLockEnabled') state.settings[id] ? requestWakeLock() : releaseWakeLock();
+      if (id === 'audioEnabled' && !state.settings[id]) audio.stop();
       saveState();
     };
   });
@@ -807,9 +1025,13 @@ function bind() {
   $('previewBell').onclick = () => audio.bell();
 
   $('restoreDefaults').onclick = () => {
+    if (!window.confirm(t('restoreConfirm'))) return;
     state = defaultState();
-    saveState();
+    techniqueDrafts.clear();
+    $('athletesContainer').replaceChildren();
+    $('simulationAthletes').replaceChildren();
     syncUI();
+    setMode(state.mode);
     applyLanguage();
   };
 
@@ -826,6 +1048,13 @@ function bind() {
     'restMinutes', 'restSeconds',
     'simulationPrep', 'simulationMinutes', 'simulationSeconds'
   ].forEach(id => { $(id).onchange = collectSetup; });
+
+  // Clicking a card action should not dismiss the keyboard of a different input.
+  for (const id of ['athletesContainer', 'simulationAthletes']) {
+    $(id).addEventListener('pointerdown', event => {
+      if (event.target.closest('button') && document.activeElement?.matches('[data-tech], [data-name], [data-simulation-name]')) event.preventDefault();
+    });
+  }
 
   $('athletesContainer').addEventListener('input', event => {
     if (event.target.matches('[data-name]')) {
@@ -860,7 +1089,9 @@ function bind() {
         toast(t('duplicateTechnique'));
         return;
       }
+      if (state.drill.athletes[athleteIndex].techniques.length >= 20) return toast(t('techniqueLimit'));
       state.drill.athletes[athleteIndex].techniques.push(value);
+      input.value = '';
       saveState();
       renderAthletes();
       return;
@@ -925,10 +1156,11 @@ function bind() {
   $('startDrill').onclick = () => { startDrill(); };
   $('startSparring').onclick = () => { startSparring(); };
   $('startInfinite').onclick = () => { startInfinite(); };
-  $('playPause').onclick = () => runner.toggle();
+  $('playPause').onclick = () => { if (!runner.running && runner.controlState !== 'done') audio.prime(); runner.toggle(); };
   $('previousPhase').onclick = () => runner.go(-1);
   $('nextPhase').onclick = () => runner.go(1);
   $('resetTimer').onclick = () => runner.reset();
+  $('immersiveReset').onclick = event => { event.stopPropagation(); runner.reset(); showImmersiveControls(); };
   $('backButton').onclick = leaveTimer;
   $('fullscreenButton').onclick = () => document.body.classList.contains('immersive') ? exitImmersive() : enterImmersive();
   $('timerScreen').onclick = event => {
@@ -943,6 +1175,7 @@ function bind() {
   $('immersivePlayPause').onclick = event => {
     event.stopPropagation();
     if (runner.controlState === 'done') return;
+    if (!runner.running) audio.prime();
     runner.toggle();
     showImmersiveControls();
   };
@@ -963,8 +1196,19 @@ function bind() {
     }
   });
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && runner.running) requestWakeLock();
+    runner.reconcile();
+    if (document.visibilityState === 'visible') {
+      requestWakeLock();
+      checkForUpdate();
+    } else releaseWakeLock();
   });
+  window.addEventListener('pageshow', () => runner.reconcile());
+  $('updateButton').onclick = applyWaitingUpdate;
+}
+
+function closeSettings() {
+  $('settingsMenu').hidden = true;
+  $('settingsToggle').setAttribute('aria-expanded', 'false');
 }
 
 function init() {
@@ -973,9 +1217,67 @@ function init() {
   applyLanguage();
   bind();
   saveState();
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    navigator.serviceWorker.register('/sw.js').catch(() => {});
-  }
+  audio.detectLocal().catch(() => {});
+  initUpdates();
 }
 
-init();
+let registration = null;
+let updateApplying = false;
+let updateTimeout = 0;
+let reloadPending = false;
+let lastUpdateCheck = 0;
+
+function refreshUpdateNotice() {
+  if (reloadPending && $('timerScreen').hidden) { location.reload(); return; }
+  $('updateNotice').hidden = !registration?.waiting || !navigator.serviceWorker?.controller || !$('timerScreen').hidden;
+  $('updateButton').disabled = updateApplying;
+}
+
+function checkForUpdate() {
+  if (!registration || Date.now() - lastUpdateCheck < 60000) return;
+  lastUpdateCheck = Date.now();
+  registration.update().catch(() => {});
+}
+
+function cancelUpdate(message) {
+  clearTimeout(updateTimeout);
+  updateApplying = false;
+  refreshUpdateNotice();
+  toast(t(message), 4000);
+}
+
+function applyWaitingUpdate() {
+  if (!registration?.waiting || !$('timerScreen').hidden || updateApplying) return;
+  updateApplying = true;
+  refreshUpdateNotice();
+  registration.waiting.postMessage({ type:'APPLY_UPDATE' });
+  updateTimeout = setTimeout(() => cancelUpdate('updateFailed'), 10000);
+}
+
+async function initUpdates() {
+  if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
+  let controlled = Boolean(navigator.serviceWorker.controller);
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!controlled) { controlled = true; return; }
+    clearTimeout(updateTimeout);
+    reloadPending = true;
+    // A different tab may have activated a worker; never reload a visible timer.
+    refreshUpdateNotice();
+  });
+  navigator.serviceWorker.addEventListener('message', event => {
+    if (event.data?.type === 'UPDATE_CLOSE_TABS' && updateApplying) cancelUpdate('updateCloseTabs');
+    if (event.data?.type === 'UPDATE_FAILED' && updateApplying) cancelUpdate('updateFailed');
+  });
+  try {
+    registration = await navigator.serviceWorker.register('/sw.js', { updateViaCache:'none' });
+    refreshUpdateNotice();
+    registration.addEventListener('updatefound', () => {
+      const worker = registration.installing;
+      worker?.addEventListener('statechange', refreshUpdateNotice);
+    });
+    checkForUpdate();
+    setInterval(() => { if (document.visibilityState === 'visible') checkForUpdate(); }, 60000);
+  } catch {}
+}
+
+if (typeof document !== 'undefined') init();

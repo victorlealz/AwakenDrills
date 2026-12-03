@@ -1,6 +1,19 @@
-# BJJ Drills - Awaken Drills 5.5.0
+# BJJ Drills - Awaken Drills 5.5.1
 
 Webapp/PWA mobile-first para drills, sparring e simulação de Jiu-Jitsu.
+
+## Alterações 5.5.1
+
+Versão corretiva, sem mudança de arquitetura, paleta, logotipo ou fluxo de deploy.
+Veja [CHANGELOG.md](CHANGELOG.md) e [RELATORIO_TESTES.md](RELATORIO_TESTES.md).
+
+- Cronômetro com prazo absoluto e recuperação de fases vencidas; alertas não são reproduzidos em fila. O sistema operacional pode suspender JavaScript e áudio com a tela bloqueada.
+- Reinício imediato após FIM/END; antes do fim, o botão continua retornando ao estado pronto para iniciar. A simulação sorteia novamente apenas o que estiver configurado como aleatório.
+- Configurações validadas, técnicas preservadas e entradas normalizadas. Falha de armazenamento não impede o treino.
+- PWA com cache de versão, navegação offline com query e aviso de atualização fora da sessão. Na migração inicial de 5.5.0, feche todas as abas/instâncias após a atualização ser instalada e reabra o app. Não desinstale nem limpe o armazenamento para preservar as configurações.
+- Os MP3 originais não vieram no repositório e não são redistribuídos sem autorização. As quatro fontes originais permanecem disponíveis online, com fallback sintetizado. Para incluir cópias autorizadas, use os nomes indicados em `public/assets/audio/ORIGINAL_SOURCES.txt`, incremente a versão e execute a verificação antes de publicar.
+
+Para novas versões, altere `version` no `package.json` e execute `npm run sync-version` seguido de `npm run verify`. A troca de versão é necessária para ativar uma nova geração de cache; o script sincroniza os marcadores sem exigir edição manual de vários arquivos.
 
 ## Alterações 5.5.0
 
@@ -40,7 +53,7 @@ Requer Node.js 18+.
 npm run verify
 ```
 
-A suíte cobre sintaxe, assets e cenários com 1 a 4 atletas, múltiplas técnicas, atletas sem técnica e a ordem fullscreen -> início do timer.
+A suíte cobre sintaxe, assets, filas e cenários de treino, TimerRunner com relógio controlado, normalização de dados e ciclo de vida/cache do Service Worker com APIs simuladas.
 
 ## Desenvolvimento local
 

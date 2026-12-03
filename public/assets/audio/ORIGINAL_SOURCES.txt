@@ -12,7 +12,4 @@ https://www.myinstants.com/media/sounds/faaah.mp3
 Dry Fart
 https://www.myinstants.com/media/sounds/dry-fart_3.mp3
 
-Faz o L
-https://www.myinstants.com/media/sounds/faz-o-l-vinheta.mp3
-
-A v5.4 usa estas fontes canônicas diretamente e o Service Worker tenta armazená-las no cache do PWA na instalação.
+5.5.1: MP3 files are not included in the supplied repository. If you have the rights to redistribute the original files, place them here using the exact filenames listed above. The app detects local audio, supports cached byte ranges, and falls back to a synthesized bell if the selected audio cannot play.

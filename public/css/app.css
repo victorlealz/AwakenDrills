@@ -79,3 +79,61 @@
   .immersive .timer-screen[data-mode="simulation"] .timer-center{padding:8px 14px 64px}
   .immersive .timer-screen[data-mode="simulation"] .clock{font-size:min(24vw,30vh)}
 }
+
+/* 5.5.1: safe areas, reachable controls and accessibility; original palette unchanged. */
+.app-header{padding-top:env(safe-area-inset-top,0px);padding-left:calc(16px + env(safe-area-inset-left,0px));padding-right:calc(16px + env(safe-area-inset-right,0px));min-height:calc(64px + env(safe-area-inset-top,0px))}
+.app-shell{padding-left:calc(14px + env(safe-area-inset-left,0px));padding-right:calc(14px + env(safe-area-inset-right,0px));padding-bottom:calc(50px + env(safe-area-inset-bottom,0px))}
+.settings-menu{top:calc(58px + env(safe-area-inset-top,0px));left:calc(12px + env(safe-area-inset-left,0px));right:calc(12px + env(safe-area-inset-right,0px));max-height:calc(100vh - 78px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 78px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+@media(min-width:620px){.settings-menu{left:auto;width:min(410px,calc(100% - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)))}}
+.toast{left:calc(16px + env(safe-area-inset-left,0px));right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:calc(100% - 32px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));overflow-wrap:anywhere}
+.icon-button,.timer-icon{display:grid;place-items:center}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:3px;box-shadow:0 0 0 4px #050608}
+.timer-icon:disabled,.immersive-action:disabled{opacity:.35;cursor:default}
+.immersive.immersive-controls-visible .immersive-action:disabled{opacity:.35;pointer-events:none}
+.color-picker{flex-wrap:wrap}
+.athlete-top{grid-template-columns:minmax(0,1fr) auto}
+.athlete-card,.field,.tech-custom,.tech-custom input,.tech-box,.time-inputs input{min-width:0}
+/* Preserve 34px swatches while providing 44px touch targets and a contrasting selection ring. */
+.color-dot{position:relative;width:44px;height:44px;flex:none;border:0;background:none;padding:0}
+.color-dot::before{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--dot);border:1px solid #ffffff55}
+.color-dot[aria-pressed=true]::before{border:2px solid #050608;box-shadow:0 0 0 2px #fff}
+.color-dot[aria-pressed=true]{border:0}
+@media(max-width:700px){.athlete-top{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:620px) and (max-width:850px){.athlete-top{grid-template-columns:minmax(0,1fr)}}
+.tech-chip{max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
+.tech-chip b,.tech-chip button{flex:none}
+.chip-text{min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.tech-chip button{min-width:44px;min-height:44px;display:grid;place-items:center;border-radius:50%}
+.timer-screen{grid-template-rows:auto minmax(0,1fr) auto}
+.timer-top{grid-row:1;grid-column:1;z-index:130;position:relative;padding:calc(12px + env(safe-area-inset-top,0px)) calc(14px + env(safe-area-inset-right,0px)) 0 calc(14px + env(safe-area-inset-left,0px))}
+.timer-bottom{grid-row:3;grid-column:1;z-index:130;position:relative;padding:0 calc(14px + env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px)) calc(14px + env(safe-area-inset-left,0px))}
+.timer-center{grid-row:2;grid-column:1;min-height:0;min-width:0;overflow:auto;padding-left:calc(14px + env(safe-area-inset-left,0px));padding-right:calc(14px + env(safe-area-inset-right,0px))}
+.phase-meta{min-width:0;overflow-wrap:anywhere;text-align:center}
+.phase-meta span,.phase-meta small,.current-technique,.technique-cue small,.reset-button,.technique-athlete{color:var(--timer-fg-small,var(--timer-fg));opacity:1}
+.play-button{color:var(--timer-button-text,var(--timer-bg));min-height:44px}
+.reset-button{min-height:44px}
+.clock{font-variant-numeric:tabular-nums;max-width:100%;font-size:clamp(3rem,27vw,13rem)}
+.athlete-name,.current-technique,.technique-cue strong{max-width:100%;overflow-wrap:anywhere;min-width:0}
+.current-technique{max-height:30vh;overflow:auto}
+body:not(.immersive) .technique-cue{position:relative;inset:auto;grid-row:2;grid-column:1;min-height:0;min-width:0;overflow:auto;place-content:safe center;padding:12px 20px}
+.immersive .technique-cue{padding:calc(20px + env(safe-area-inset-top,0px)) calc(20px + env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) calc(20px + env(safe-area-inset-left,0px));overflow:auto;place-content:safe center}
+.immersive .timer-center{padding-inline:env(safe-area-inset-left,0px) env(safe-area-inset-right,0px)}
+.timer-screen .timer-controls .skip-symbol{display:block;margin:auto}
+.immersive .immersive-reset:not([hidden]){bottom:max(16px,calc(12px + env(safe-area-inset-bottom,0px)));left:50%;transform:translateX(-50%);min-height:44px;padding:8px 18px;border-radius:15px;opacity:1;pointer-events:auto;color:var(--timer-fg-small,var(--timer-fg));font-weight:800}
+.timer-screen[data-mode="infinite"] .play-button{grid-column:2}
+.update-notice{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);font-size:.85rem}
+.update-notice button{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--blue);color:#050608;font-weight:800}
+@media(max-height:480px) and (orientation:landscape){
+  body:not(.immersive) .timer-top{padding-top:env(safe-area-inset-top,0px)}
+  body:not(.immersive) .timer-bottom{gap:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom,0px))}
+  body:not(.immersive) .timer-center{gap:4px;padding-block:4px;align-content:safe center}
+  body:not(.immersive) .clock{font-size:min(20vw,26vh)}
+  body:not(.immersive) .athlete-name{font-size:clamp(.85rem,4vh,1.5rem)}
+  body:not(.immersive) .current-technique{font-size:clamp(.8rem,3.5vh,1.2rem);max-height:18vh}
+  body:not(.immersive) .technique-cue{gap:4px;padding-block:4px}
+  body:not(.immersive) .technique-cue strong{font-size:clamp(1.3rem,8vh,3rem)}
+}
+
+.timer-screen[data-mode="simulation"] .timer-center{padding-left:calc(16px + env(safe-area-inset-left,0px));padding-right:calc(16px + env(safe-area-inset-right,0px))}
+.immersive .timer-screen[data-mode="simulation"] .timer-center{padding-left:calc(14px + env(safe-area-inset-left,0px));padding-right:calc(14px + env(safe-area-inset-right,0px))}
+.immersive .immersive-action:not([hidden]):focus-visible{opacity:1;pointer-events:auto}
