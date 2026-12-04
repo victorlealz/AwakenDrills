@@ -141,3 +141,14 @@ body:not(.immersive) .technique-cue{position:relative;inset:auto;grid-row:2;grid
 .timer-screen[data-mode="simulation"] .timer-center{padding-left:calc(16px + env(safe-area-inset-left,0px));padding-right:calc(16px + env(safe-area-inset-right,0px))}
 .immersive .timer-screen[data-mode="simulation"] .timer-center{padding-left:calc(14px + env(safe-area-inset-left,0px));padding-right:calc(14px + env(safe-area-inset-right,0px))}
 .immersive .immersive-action:not([hidden]):focus-visible{opacity:1;pointer-events:auto}
+
+
+/* Ocultar todos os botoes apos 2 segundos */
+body.immersive:not(.immersive-controls-visible)
+#timerScreen:not([data-phase="done"]) button {
+    display: none !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+
