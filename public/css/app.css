@@ -1,173 +1,640 @@
-:root{--blue:#0A84FF;--black:#050608;--white:#fff;--surface:#15191f;--line:#2A303A;--muted:#99A1AD;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,system-ui,sans-serif;color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#050608;color:#fff}button,input,select{font:inherit}button{cursor:pointer}[hidden]{display:none!important}.app-header{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;min-height:64px;padding:0 16px;border-bottom:1px solid #ffffff14;background:#050608e8}.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none}.brand img{width:42px;height:42px;border-radius:50%}.brand strong{color:var(--blue)}.icon-button,.timer-icon{width:44px;height:44px;border:1px solid #ffffff22;border-radius:14px;background:#ffffff0d;color:inherit}.settings-menu{position:fixed;z-index:60;top:58px;right:12px;left:12px;max-height:calc(100dvh - 78px);overflow:auto;padding:16px;border:1px solid #ffffff22;border-radius:20px;background:#14171df7;box-shadow:0 18px 50px #0007}.settings-title-row,.settings-row{display:flex;align-items:center;justify-content:space-between;gap:16px}.settings-row{min-height:62px;border-top:1px solid #ffffff14}.settings-row span{display:grid}.settings-row small{color:var(--muted)}.version-badge{color:var(--muted)}.language-toggle{display:flex;gap:4px}.language-toggle button{padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:#fff}.language-toggle button[aria-pressed=true]{background:#fff;color:#000}.switch-row input{width:20px;height:20px}.settings-action,.settings-danger{width:100%;min-height:42px;margin-top:8px;border:1px solid var(--line);border-radius:12px;background:transparent;color:#fff}.settings-danger{color:#ff6961}.app-shell{width:min(100%,860px);margin:auto;padding:14px 14px 50px}.mode-switch{display:grid;grid-template-columns:1fr 1fr .7fr;gap:4px;padding:4px;border-radius:16px;background:#ffffff0d}.mode-button{min-height:42px;border:0;border-radius:12px;background:transparent;color:var(--muted);font-weight:800}.mode-button.is-active{background:#fff;color:#000}.mode-panel{display:grid;gap:16px}.hero-copy{padding:34px 4px 4px}.eyebrow{margin:0 0 8px;color:var(--blue);font-size:.75rem;font-weight:900;letter-spacing:.13em}.hero-copy h1{margin:0;font-size:clamp(2rem,9vw,4rem)}.card,.athlete-card{border:1px solid #ffffff16;border-radius:22px;background:#ffffff0b}.compact-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px}.field{display:grid;gap:7px}.field span,.field-label{color:#c8ced6;font-size:.76rem;font-weight:750}.field input,.field select,.tech-custom input{width:100%;min-height:44px;padding:0 11px;border:1px solid var(--line);border-radius:12px;background:#12161c;color:#fff}.time-inputs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px}.section-title{display:flex;justify-content:space-between;align-items:end}.section-title h2{margin:0}.section-title span{color:var(--muted);font-size:.72rem}.athletes{display:grid;gap:10px}.athlete-card{padding:14px;display:grid;gap:14px}.athlete-top{display:grid;grid-template-columns:1fr auto;gap:12px}.athlete-number{margin-bottom:8px;color:#9ba4b0;font-size:.72rem;font-weight:850;text-transform:uppercase}.color-picker{display:flex;gap:3px;align-items:end}.color-dot{width:34px;height:34px;border:3px solid transparent;border-radius:50%;background:var(--dot)}.color-dot[aria-pressed=true]{border-color:#fff}.color-dot:disabled{opacity:.2}.tech-box{display:grid;gap:8px}.tech-box-header{display:flex;justify-content:space-between}.tech-box-header small{color:var(--muted)}.tech-custom{display:grid;grid-template-columns:1fr auto;gap:7px}.tech-custom button{border:0;border-radius:11px;background:#252b34;color:#fff;font-weight:800}.tech-chips{display:flex;flex-wrap:wrap;gap:6px}.tech-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 7px 5px 10px;border:1px solid #ffffff1c;border-radius:99px;background:#1a2028}.tech-chip button{border:0;border-radius:50%;background:#2a313b;color:#fff}.empty-tech{color:#717a86;font-size:.72rem}.primary-button{width:100%;min-height:54px;border:0;border-radius:16px;background:var(--blue);color:#fff;font-weight:850}.infinite-card{padding:18px}.timer-screen{--timer-bg:#050608;--timer-fg:#fff;position:fixed;z-index:100;inset:0;display:grid;grid-template-rows:auto 1fr auto;background:var(--timer-bg);color:var(--timer-fg)}.timer-top{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:10px;padding:12px 14px 0}.phase-meta{display:grid;justify-items:center}.phase-meta span{font-size:.78rem;font-weight:900;letter-spacing:.12em}.phase-meta small{color:color-mix(in srgb,var(--timer-fg) 65%,transparent);font-size:.7rem}.timer-center{position:relative;display:grid;place-items:center;align-content:center;padding:14px;text-align:center}.athlete-name{font-size:clamp(1rem,5vw,2.2rem);font-weight:850}.clock{font-size:clamp(5rem,27vw,13rem);font-weight:820;line-height:.88;letter-spacing:-.075em}.current-technique{font-size:clamp(.95rem,4vw,1.4rem);font-weight:700;opacity:.84}.technique-cue{position:fixed;z-index:120;inset:0;display:grid;place-content:center;gap:14px;padding:20px;background:var(--timer-bg);color:var(--timer-fg);text-align:center}.technique-cue small{font-weight:900;letter-spacing:.16em;opacity:.72}.technique-cue strong{max-width:92vw;font-size:clamp(2.2rem,11vw,6rem);line-height:.95}.timer-bottom{display:grid;gap:14px;padding:0 14px 14px}.phase-bar{height:4px;border-radius:99px;background:color-mix(in srgb,var(--timer-fg) 18%,transparent);overflow:hidden}.phase-bar span{display:block;height:100%;background:var(--timer-fg)}.timer-controls{display:grid;grid-template-columns:44px minmax(120px,220px) 44px;justify-content:center;gap:10px}.play-button{border:0;border-radius:15px;background:var(--timer-fg);color:var(--timer-bg);font-weight:900}.reset-button{justify-self:center;border:0;background:transparent;color:var(--timer-fg);opacity:.72}.immersive{overflow:hidden}.immersive .timer-screen{grid-template-rows:1fr}.immersive .timer-chrome,.immersive .athlete-name,.immersive .current-technique{display:none!important}.immersive .timer-center{position:fixed;inset:0;padding:0}.immersive .clock{font-size:min(30vw,38vh)}.immersive-action{display:none}.immersive .immersive-action{position:fixed;z-index:140;display:flex;align-items:center;justify-content:center;border:1px solid color-mix(in srgb,var(--timer-fg) 24%,transparent);background:color-mix(in srgb,var(--timer-bg) 72%,transparent);color:var(--timer-fg);box-shadow:0 8px 28px #0003;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .16s ease,transform .16s ease}.immersive.immersive-controls-visible .immersive-action:not([hidden]){opacity:1;pointer-events:auto}.immersive-home{top:max(14px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));width:46px;height:46px;border-radius:50%;font-size:2rem;font-weight:300;line-height:1}.immersive-play-pause{left:50%;top:calc(50% + min(17vw,20vh));width:58px;height:58px;border-radius:50%;transform:translateX(-50%) scale(.96)}.immersive.immersive-controls-visible .immersive-play-pause{transform:translateX(-50%) scale(1)}.immersive-control-symbol{position:relative;display:block;width:24px;height:26px}.immersive-play-pause[data-state="pause"] .immersive-control-symbol:before,.immersive-play-pause[data-state="pause"] .immersive-control-symbol:after{content:"";position:absolute;top:1px;width:7px;height:24px;border-radius:2px;background:currentColor}.immersive-play-pause[data-state="pause"] .immersive-control-symbol:before{left:3px}.immersive-play-pause[data-state="pause"] .immersive-control-symbol:after{right:3px}.immersive-play-pause[data-state="continue"] .immersive-control-symbol:before{content:"";position:absolute;top:1px;left:5px;width:0;height:0;border-top:12px solid transparent;border-bottom:12px solid transparent;border-left:18px solid currentColor}.toast{position:fixed;z-index:200;left:16px;right:16px;bottom:16px;width:fit-content;margin:auto;padding:11px 14px;border-radius:12px;background:#1c2026}.sr-only{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important}@media(min-width:620px){.settings-menu{left:auto;width:410px}.athletes{grid-template-columns:repeat(2,1fr)}.primary-button{justify-self:end;width:min(100%,300px)}}@media(max-width:430px){.athlete-top{grid-template-columns:1fr}.color-picker{flex-wrap:wrap}}
+/* ============================================================================
+   AWAKEN DRILLS | app.css
+   Consolidacao do CSS existente, compativel com o HTML e o app.mjs atuais.
+   O JavaScript continua responsavel pelos estados e pelo tempo de 2 segundos.
+   ============================================================================ */
 
-/* v5.4: identidade visual e leitura inequívoca do atleta durante o cue */
-.brand img{width:44px;height:44px;border-radius:8px;object-fit:cover;background:#fff}.technique-athlete{font-size:clamp(1rem,4.5vw,1.8rem);font-weight:850;opacity:.82}.tech-chip b{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:999px;background:#ffffff18;font-size:.68rem}.immersive .technique-cue{display:grid!important}.immersive .technique-cue[hidden]{display:none!important}
-
-/* Vector-style control icons: no font/Unicode dependency in timer controls. */
-.fullscreen-toggle{display:grid;place-items:center}
-.fullscreen-symbol{position:relative;display:block;width:22px;height:22px}
-.fullscreen-symbol:before,.fullscreen-symbol:after{content:"";position:absolute;inset:0;background:linear-gradient(currentColor,currentColor) left top/7px 2px no-repeat,linear-gradient(currentColor,currentColor) left top/2px 7px no-repeat,linear-gradient(currentColor,currentColor) right top/7px 2px no-repeat,linear-gradient(currentColor,currentColor) right top/2px 7px no-repeat,linear-gradient(currentColor,currentColor) left bottom/7px 2px no-repeat,linear-gradient(currentColor,currentColor) left bottom/2px 7px no-repeat,linear-gradient(currentColor,currentColor) right bottom/7px 2px no-repeat,linear-gradient(currentColor,currentColor) right bottom/2px 7px no-repeat;border-radius:2px}
-.immersive-home-symbol {
-    position: relative;
-    display: block;
-    width: 24px;
-    height: 24px;
+/* 01. Fundamentos e acessibilidade ---------------------------------------- */
+:root {
+  --blue: #0A84FF;
+  --black: #050608;
+  --white: #fff;
+  --surface: #15191f;
+  --line: #2A303A;
+  --muted: #99A1AD;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, system-ui, sans-serif;
+  color-scheme: dark;
 }
 
-.immersive-home-symbol::before {
-    content: "";
-    position: absolute;
-    left: 5px;
-    top: 11px;
-    width: 14px;
-    height: 2.5px;
-    background: currentColor;
-    border-radius: 999px;
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--black);
+  color: var(--white);
 }
 
-.immersive-home-symbol::after {
-    content: "";
-    position: absolute;
-    left: 5px;
-    top: 7px;
-    width: 8px;
-    height: 8px;
-    border-left: 2.5px solid currentColor;
-    border-bottom: 2.5px solid currentColor;
-    transform: rotate(45deg);
-    border-radius: 1px;
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+
+/* O atributo hidden e controlado pelo JS; deve prevalecer sobre o layout. */
+[hidden] { display: none !important; }
+
+button:focus-visible, input:focus-visible,
+select:focus-visible, a:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 4px var(--black);
 }
 
-
-/* v5.5: fourth mode; exclusive scenario and athlete selection. */
-.mode-switch{grid-template-columns:1fr 1fr 1.2fr .55fr}
-.mode-button{min-width:0;padding-inline:2px;font-size:clamp(.72rem,3.6vw,1rem)}
-.simulation-situations{display:grid;gap:16px;padding:14px;min-width:0}
-.simulation-situations select{min-width:0;text-overflow:ellipsis}
-.simulation-target{display:flex;align-items:center;gap:8px;color:#c8ced6;font-size:.82rem}
-.simulation-target input{width:20px;height:20px;flex:none;accent-color:var(--blue)}
-.simulation-help{margin:-8px 0 0;color:var(--muted);font-size:.76rem}
-.simulation-situations .tech-chip{max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap;border-radius:14px}
-.simulation-situations .tech-chip button{flex:none}
-
-/* Sparring navigation: reuse the normal timer buttons, plus immersive controls. */
-.timer-controls .skip-symbol{display:none}
-.timer-screen[data-mode="sparring"] .timer-controls .legacy-phase-symbol{display:none}
-.timer-screen[data-mode="sparring"] .timer-controls .skip-symbol{display:block;margin:auto}
-.skip-symbol{display:block;position:relative;width:22px;height:22px}
-.skip-symbol::before{content:"";position:absolute;left:2px;top:2px;width:0;height:0;border-top:9px solid transparent;border-bottom:9px solid transparent;border-left:13px solid currentColor}
-.skip-symbol::after{content:"";position:absolute;right:2px;top:2px;width:3px;height:18px;background:currentColor;border-radius:1px}
-.skip-back{transform:scaleX(-1)}
-.immersive-previous,.immersive-next{top:calc(50% + min(17vw,20vh) + 7px);width:44px;height:44px;border-radius:50%}
-.immersive-previous{left:calc(50% - 88px)}
-.immersive-next{right:calc(50% - 88px)}
-
-/* Simulation keeps the selected athlete and situation visible, including fullscreen. */
-.timer-screen[data-mode="simulation"] .play-button{grid-column:2}
-.timer-screen[data-mode="simulation"] .timer-center{gap:12px;min-height:0;padding:16px}
-.timer-screen[data-mode="simulation"] .current-technique{max-width:min(92vw,1000px);max-height:25vh;overflow:auto;overflow-wrap:anywhere;white-space:pre-wrap;font-size:clamp(1.1rem,4.6vw,2.5rem);opacity:1;line-height:1.2}
-.timer-screen[data-mode="simulation"][data-phase="simulationCue"] .current-technique{max-height:65vh;font-size:clamp(1.5rem,6vw,4rem);font-weight:850}
-.immersive .timer-screen[data-mode="simulation"] .athlete-name,.immersive .timer-screen[data-mode="simulation"] .current-technique{display:block!important}
-.immersive .timer-screen[data-mode="simulation"] .timer-center{padding:20px 14px calc(80px + env(safe-area-inset-bottom,0px))}
-.immersive .timer-screen[data-mode="simulation"] .clock{font-size:min(28vw,32vh)}
-.immersive .timer-screen[data-mode="simulation"] .immersive-play-pause{top:auto;bottom:max(12px,env(safe-area-inset-bottom))}
-@media(max-height:420px) and (orientation:landscape){
-  .timer-screen[data-mode="simulation"] .timer-center{gap:5px;padding:6px}
-  .timer-screen[data-mode="simulation"] .clock{font-size:min(20vw,28vh)}
-  .timer-screen[data-mode="simulation"] .current-technique{font-size:clamp(.9rem,3.5vh,1.5rem);max-height:21vh}
-  .timer-screen[data-mode="simulation"][data-phase="simulationCue"] .current-technique{font-size:clamp(1.1rem,6vh,2rem);max-height:50vh}
-  .immersive .timer-screen[data-mode="simulation"] .timer-center{padding:8px 14px 64px}
-  .immersive .timer-screen[data-mode="simulation"] .clock{font-size:min(24vw,30vh)}
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-/* 5.5.1: safe areas, reachable controls and accessibility; original palette unchanged. */
-.app-header{padding-top:env(safe-area-inset-top,0px);padding-left:calc(16px + env(safe-area-inset-left,0px));padding-right:calc(16px + env(safe-area-inset-right,0px));min-height:calc(64px + env(safe-area-inset-top,0px))}
-.app-shell{padding-left:calc(14px + env(safe-area-inset-left,0px));padding-right:calc(14px + env(safe-area-inset-right,0px));padding-bottom:calc(50px + env(safe-area-inset-bottom,0px))}
-.settings-menu{top:calc(58px + env(safe-area-inset-top,0px));left:calc(12px + env(safe-area-inset-left,0px));right:calc(12px + env(safe-area-inset-right,0px));max-height:calc(100vh - 78px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 78px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
-@media(min-width:620px){.settings-menu{left:auto;width:min(410px,calc(100% - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)))}}
-.toast{left:calc(16px + env(safe-area-inset-left,0px));right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:calc(100% - 32px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));overflow-wrap:anywhere}
-.icon-button,.timer-icon{display:grid;place-items:center}
-button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:3px;box-shadow:0 0 0 4px #050608}
-.timer-icon:disabled,.immersive-action:disabled{opacity:.35;cursor:default}
-.immersive.immersive-controls-visible .immersive-action:disabled{opacity:.35;pointer-events:none}
-.color-picker{flex-wrap:wrap}
-.athlete-top{grid-template-columns:minmax(0,1fr) auto}
-.athlete-card,.field,.tech-custom,.tech-custom input,.tech-box,.time-inputs input{min-width:0}
-/* Preserve 34px swatches while providing 44px touch targets and a contrasting selection ring. */
-.color-dot{position:relative;width:44px;height:44px;flex:none;border:0;background:none;padding:0}
-.color-dot::before{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--dot);border:1px solid #ffffff55}
-.color-dot[aria-pressed=true]::before{border:2px solid #050608;box-shadow:0 0 0 2px #fff}
-.color-dot[aria-pressed=true]{border:0}
-@media(max-width:700px){.athlete-top{grid-template-columns:minmax(0,1fr)}}
-@media(min-width:620px) and (max-width:850px){.athlete-top{grid-template-columns:minmax(0,1fr)}}
-.tech-chip{max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
-.tech-chip b,.tech-chip button{flex:none}
-.chip-text{min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}
-.tech-chip button{min-width:44px;min-height:44px;display:grid;place-items:center;border-radius:50%}
-.timer-screen{grid-template-rows:auto minmax(0,1fr) auto}
-.timer-top{grid-row:1;grid-column:1;z-index:130;position:relative;padding:calc(12px + env(safe-area-inset-top,0px)) calc(14px + env(safe-area-inset-right,0px)) 0 calc(14px + env(safe-area-inset-left,0px))}
-.timer-bottom{grid-row:3;grid-column:1;z-index:130;position:relative;padding:0 calc(14px + env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px)) calc(14px + env(safe-area-inset-left,0px))}
-.timer-center{grid-row:2;grid-column:1;min-height:0;min-width:0;overflow:auto;padding-left:calc(14px + env(safe-area-inset-left,0px));padding-right:calc(14px + env(safe-area-inset-right,0px))}
-.phase-meta{min-width:0;overflow-wrap:anywhere;text-align:center}
-.phase-meta span,.phase-meta small,.current-technique,.technique-cue small,.reset-button,.technique-athlete{color:var(--timer-fg-small,var(--timer-fg));opacity:1}
-.play-button{color:var(--timer-button-text,var(--timer-bg));min-height:44px}
-.reset-button{min-height:44px}
-.clock{font-variant-numeric:tabular-nums;max-width:100%;font-size:clamp(3rem,27vw,13rem)}
-.athlete-name,.current-technique,.technique-cue strong{max-width:100%;overflow-wrap:anywhere;min-width:0}
-.current-technique{max-height:30vh;overflow:auto}
-body:not(.immersive) .technique-cue{position:relative;inset:auto;grid-row:2;grid-column:1;min-height:0;min-width:0;overflow:auto;place-content:safe center;padding:12px 20px}
-.immersive .technique-cue{padding:calc(20px + env(safe-area-inset-top,0px)) calc(20px + env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) calc(20px + env(safe-area-inset-left,0px));overflow:auto;place-content:safe center}
-.immersive .timer-center{padding-inline:env(safe-area-inset-left,0px) env(safe-area-inset-right,0px)}
-.timer-screen .timer-controls .skip-symbol{display:block;margin:auto}
-.immersive .immersive-reset:not([hidden]){bottom:max(16px,calc(12px + env(safe-area-inset-bottom,0px)));left:50%;transform:translateX(-50%);min-height:44px;padding:8px 18px;border-radius:15px;opacity:1;pointer-events:auto;color:var(--timer-fg-small,var(--timer-fg));font-weight:800}
-.timer-screen[data-mode="infinite"] .play-button{grid-column:2}
-.update-notice{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);font-size:.85rem}
-.update-notice button{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--blue);color:#050608;font-weight:800}
-@media(max-height:480px) and (orientation:landscape){
-  body:not(.immersive) .timer-top{padding-top:env(safe-area-inset-top,0px)}
-  body:not(.immersive) .timer-bottom{gap:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom,0px))}
-  body:not(.immersive) .timer-center{gap:4px;padding-block:4px;align-content:safe center}
-  body:not(.immersive) .clock{font-size:min(20vw,26vh)}
-  body:not(.immersive) .athlete-name{font-size:clamp(.85rem,4vh,1.5rem)}
-  body:not(.immersive) .current-technique{font-size:clamp(.8rem,3.5vh,1.2rem);max-height:18vh}
-  body:not(.immersive) .technique-cue{gap:4px;padding-block:4px}
-  body:not(.immersive) .technique-cue strong{font-size:clamp(1.3rem,8vh,3rem)}
+/* 02. Cabecalho e configuracoes ------------------------------------------ */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: calc(64px + var(--safe-top));
+  padding: var(--safe-top) calc(16px + var(--safe-right)) 0 calc(16px + var(--safe-left));
+  border-bottom: 1px solid #ffffff14;
+  background: #050608e8;
 }
 
-#immersiveReset {
-  color: white;
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: var(--white);
+  text-decoration: none;
 }
 
-.timer-screen[data-mode="simulation"] .timer-center{padding-left:calc(16px + env(safe-area-inset-left,0px));padding-right:calc(16px + env(safe-area-inset-right,0px))}
-.immersive .timer-screen[data-mode="simulation"] .timer-center{padding-left:calc(14px + env(safe-area-inset-left,0px));padding-right:calc(14px + env(safe-area-inset-right,0px))}
-.immersive .immersive-action:not([hidden]):focus-visible{opacity:1;pointer-events:auto}
-
-
-/* Ocultar todos os botoes apos 2 segundos */
-body.immersive:not(.immersive-controls-visible)
-#timerScreen:not([data-phase="done"]) button {
-    display: none !important;
-    opacity: 0 !important;
-    visibility: hidden !important;
-    pointer-events: none !important;
+.brand img {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 8px;
+  object-fit: cover;
+  background: var(--white);
 }
 
+.brand strong { color: var(--blue); }
 
-/* SIMULACAO - Ocultar barras de rolagem */
-.timer-screen[data-mode="simulation"] .current-technique,
-.timer-screen[data-mode="simulation"] .timer-center {
-    scrollbar-width: none;
-    -ms-overflow-style: none;
+.icon-button, .timer-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: 1px solid #ffffff22;
+  border-radius: 14px;
+  background: #ffffff0d;
+  color: inherit;
 }
 
-.timer-screen[data-mode="simulation"] .current-technique::-webkit-scrollbar,
-.timer-screen[data-mode="simulation"] .timer-center::-webkit-scrollbar {
-    display: none;
+.settings-menu {
+  position: fixed;
+  z-index: 60;
+  top: calc(58px + var(--safe-top));
+  right: calc(12px + var(--safe-right));
+  left: calc(12px + var(--safe-left));
+  max-height: calc(100vh - 78px - var(--safe-top) - var(--safe-bottom));
+  max-height: calc(100dvh - 78px - var(--safe-top) - var(--safe-bottom));
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 16px;
+  border: 1px solid #ffffff22;
+  border-radius: 20px;
+  background: #14171df7;
+  box-shadow: 0 18px 50px #0007;
 }
 
-/* SIMULACAO - Centralizar botao de play/pause */
-.immersive .timer-screen[data-mode="simulation"] .immersive-play-pause {
-    top: calc(50% + min(17vw, 20vh));
-    bottom: auto;
-    left: 50%;
+.settings-title-row, .settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.settings-row {
+  min-height: 62px;
+  border-top: 1px solid #ffffff14;
+}
+
+.settings-row span { display: grid; min-width: 0; }
+.settings-row small, .version-badge { color: var(--muted); }
+.settings-row select { min-width: 0; max-width: 56%; }
+
+.language-toggle { display: flex; gap: 4px; flex: none; }
+.language-toggle button {
+  padding: 8px 12px;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--white);
+}
+.language-toggle button[aria-pressed="true"] { background: var(--white); color: #000; }
+.switch-row input { width: 20px; height: 20px; flex: none; }
+
+.settings-action, .settings-danger {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--white);
+}
+.settings-danger { color: #ff6961; }
+
+/* 03. Navegacao, formularios e paineis ----------------------------------- */
+.app-shell {
+  width: min(100%, 860px);
+  margin: auto;
+  padding: 14px calc(14px + var(--safe-right)) calc(50px + var(--safe-bottom)) calc(14px + var(--safe-left));
+}
+
+.mode-switch {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, .55fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 16px;
+  background: #ffffff0d;
+}
+
+.mode-button {
+  min-width: 0;
+  min-height: 44px;
+  padding-inline: 2px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--muted);
+  font-size: clamp(.72rem, 3.6vw, 1rem);
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.mode-button.is-active { background: var(--white); color: #000; }
+.mode-panel { display: grid; gap: 16px; min-width: 0; }
+.hero-copy { padding: 34px 4px 4px; }
+.eyebrow {
+  margin: 0 0 8px;
+  color: var(--blue);
+  font-size: .75rem;
+  font-weight: 900;
+  letter-spacing: .13em;
+}
+.hero-copy h1 { margin: 0; font-size: clamp(2rem, 9vw, 4rem); overflow-wrap: anywhere; }
+.card, .athlete-card {
+  min-width: 0;
+  border: 1px solid #ffffff16;
+  border-radius: 22px;
+  background: #ffffff0b;
+}
+.compact-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 14px; }
+.field { display: grid; gap: 7px; min-width: 0; }
+.field span, .field-label { color: #c8ced6; font-size: .76rem; font-weight: 750; overflow-wrap: anywhere; }
+.field input, .field select, .tech-custom input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #12161c;
+  color: var(--white);
+}
+.time-inputs { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 6px; }
+.time-inputs input { min-width: 0; padding-inline: 6px; text-align: center; }
+.section-title { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; }
+.section-title h2 { margin: 0; }
+.section-title span { color: var(--muted); font-size: .72rem; text-align: end; }
+.primary-button {
+  width: 100%;
+  min-height: 54px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--blue);
+  color: var(--white);
+  font-weight: 850;
+}
+.infinite-card { padding: 18px; }
+
+/* 04. Atletas, cores, tecnicas e situacoes ------------------------------- */
+.athletes { display: grid; gap: 10px; min-width: 0; }
+.athlete-card { display: grid; gap: 14px; padding: 14px; }
+.athlete-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.athlete-number { margin-bottom: 8px; color: #9ba4b0; font-size: .72rem; font-weight: 850; text-transform: uppercase; }
+.color-picker { display: flex; flex-wrap: wrap; gap: 3px; align-items: flex-end; }
+.color-dot {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+}
+.color-dot::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  background: var(--dot);
+  border: 1px solid #ffffff55;
+}
+.color-dot[aria-pressed="true"]::before { border: 2px solid var(--black); box-shadow: 0 0 0 2px var(--white); }
+.color-dot:disabled { opacity: .2; }
+.tech-box { display: grid; gap: 8px; min-width: 0; }
+.tech-box-header { display: flex; justify-content: space-between; gap: 8px; }
+.tech-box-header small { color: var(--muted); }
+.tech-custom { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px; min-width: 0; }
+.tech-custom button { min-height: 44px; border: 0; border-radius: 11px; background: #252b34; color: var(--white); font-weight: 800; }
+.tech-chips { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.tech-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 5px 7px 5px 10px;
+  border: 1px solid #ffffff1c;
+  border-radius: 99px;
+  background: #1a2028;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.tech-chip b {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  min-width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: #ffffff18;
+  font-size: .68rem;
+}
+.chip-text { min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.tech-chip button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: #2a313b;
+  color: var(--white);
+}
+.empty-tech { color: #717a86; font-size: .72rem; }
+.simulation-situations { display: grid; gap: 16px; padding: 14px; min-width: 0; }
+.simulation-situations select { min-width: 0; text-overflow: ellipsis; }
+.simulation-target { display: flex; align-items: center; gap: 8px; color: #c8ced6; font-size: .82rem; }
+.simulation-target input { width: 20px; height: 20px; flex: none; accent-color: var(--blue); }
+.simulation-help { margin: -8px 0 0; color: var(--muted); font-size: .76rem; }
+.simulation-situations .tech-chip { border-radius: 14px; }
+
+/* 05. Cronometro: estrutura compartilhada entre os quatro modos ---------- */
+.timer-screen {
+  /* Estas quatro cores podem ser sobrescritas pelo app.mjs. */
+  --timer-bg: #050608;
+  --timer-fg: #fff;
+  --timer-fg-small: var(--timer-fg);
+  --timer-button-text: var(--timer-bg);
+  --timer-clock-size: clamp(2rem, 26vw, 13rem);
+  --timer-content-gap: 10px;
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-width: 0;
+  min-height: 0;
+  background: var(--timer-bg);
+  color: var(--timer-fg);
+}
+
+.timer-screen:fullscreen { width: 100%; height: 100%; }
+.timer-screen::backdrop { background: var(--timer-bg); }
+.timer-top {
+  grid-row: 1;
+  grid-column: 1;
+  position: relative;
+  z-index: 130;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 10px;
+  padding: calc(12px + var(--safe-top)) calc(14px + var(--safe-right)) 0 calc(14px + var(--safe-left));
+}
+.phase-meta { display: grid; justify-items: center; min-width: 0; text-align: center; overflow-wrap: anywhere; }
+.phase-meta span { font-size: .78rem; font-weight: 900; letter-spacing: .12em; }
+.phase-meta small { font-size: .7rem; }
+.phase-meta span, .phase-meta small, .current-technique,
+.technique-cue small, .reset-button, .technique-athlete { color: var(--timer-fg-small, var(--timer-fg)); }
+
+/* Uma unica regiao rolavel. So existe rolagem quando o conteudo excede
+   realmente o espaco disponivel; textos longos permanecem legiveis. */
+.timer-center, .technique-cue {
+  grid-row: 2;
+  grid-column: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  justify-content: safe center;
+  gap: var(--timer-content-gap);
+  min-height: 0;
+  min-width: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px calc(14px + var(--safe-right)) 14px calc(14px + var(--safe-left));
+  text-align: center;
+}
+.timer-center > *, .technique-cue > * { flex: 0 0 auto; max-width: 100%; min-width: 0; }
+.athlete-name:empty, .current-technique:empty, .phase-meta small:empty { display: none; }
+.athlete-name { font-size: clamp(1rem, 5vw, 2.2rem); font-weight: 850; overflow-wrap: anywhere; }
+.clock {
+  font-size: var(--timer-clock-size);
+  font-weight: 820;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  letter-spacing: -.075em;
+  white-space: nowrap;
+}
+/* O modo livre pode acumular mais digitos que os cronometros regressivos. */
+.timer-screen[data-mode="infinite"] .clock { font-size: min(var(--timer-clock-size), 19vw); }
+.current-technique {
+  font-size: clamp(.95rem, 4vw, 1.4rem);
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.technique-cue {
+  z-index: 120;
+  background: var(--timer-bg);
+  color: var(--timer-fg);
+  gap: 14px;
+  padding: 12px calc(20px + var(--safe-right)) 12px calc(20px + var(--safe-left));
+}
+.technique-cue small { font-weight: 900; letter-spacing: .16em; }
+.technique-cue strong { font-size: clamp(2.2rem, 11vw, 6rem); line-height: 1.2; overflow-wrap: anywhere; }
+.technique-athlete { font-size: clamp(1rem, 4.5vw, 1.8rem); font-weight: 850; overflow-wrap: anywhere; }
+
+.timer-bottom {
+  grid-row: 3;
+  grid-column: 1;
+  position: relative;
+  z-index: 130;
+  display: grid;
+  gap: 14px;
+  padding: 0 calc(14px + var(--safe-right)) calc(14px + var(--safe-bottom)) calc(14px + var(--safe-left));
+}
+.phase-bar {
+  height: 4px;
+  border-radius: 99px;
+  background: #ffffff2e;
+  background: color-mix(in srgb, var(--timer-fg) 18%, transparent);
+  overflow: hidden;
+}
+.phase-bar span { display: block; height: 100%; background: var(--timer-fg); }
+.timer-controls {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 220px) 44px;
+  justify-content: center;
+  gap: 10px;
+}
+#previousPhase { grid-column: 1; grid-row: 1; }
+.play-button {
+  grid-column: 2;
+  grid-row: 1;
+  min-height: 44px;
+  min-width: 0;
+  border: 0;
+  border-radius: 15px;
+  background: var(--timer-fg);
+  color: var(--timer-button-text, var(--timer-bg));
+  font-weight: 900;
+  overflow-wrap: anywhere;
+}
+#nextPhase { grid-column: 3; grid-row: 1; }
+.reset-button { justify-self: center; min-height: 44px; border: 0; background: transparent; }
+.timer-icon:disabled { opacity: .35; }
+
+/* 06. Simulacao: conteudo no fluxo, sem rolagem aninhada ----------------- */
+.timer-screen[data-mode="simulation"] { --timer-content-gap: clamp(6px, 2vmin, 12px); }
+.timer-screen[data-mode="simulation"] .current-technique {
+  max-width: min(100%, 1000px);
+  font-size: clamp(1.1rem, 4.6vw, 2.5rem);
+  line-height: 1.25;
+}
+.timer-screen[data-mode="simulation"][data-phase="simulationCue"] .current-technique {
+  font-size: clamp(1.5rem, 6vw, 4rem);
+  font-weight: 850;
+}
+
+/* 07. Modo imersivo: grade compartilhada e controles sem saltos de layout */
+body.immersive { overflow: hidden; }
+.immersive-action { display: none; }
+
+.immersive .timer-screen {
+  --timer-clock-size: min(30vw, 38vh);
+  --timer-clock-size: min(30vw, 38dvh);
+  --immersive-play-size: 58px;
+  --immersive-skip-size: 44px;
+  --immersive-gap: clamp(8px, 2vmin, 18px);
+  grid-template-columns: minmax(0, 1fr) var(--immersive-skip-size) var(--immersive-play-size) var(--immersive-skip-size) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) minmax(0, auto) auto minmax(0, 1fr);
+  column-gap: 10px;
+  padding: calc(62px + var(--safe-top)) calc(14px + var(--safe-right)) calc(14px + var(--safe-bottom)) calc(14px + var(--safe-left));
+}
+.immersive .timer-chrome { display: none; }
+.immersive .timer-center, .immersive .technique-cue {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  padding: 0;
+}
+/* A Simulacao conserva os dados do atleta e da situacao em tela cheia. */
+.immersive .timer-screen:not([data-mode="simulation"]) .timer-center .athlete-name,
+.immersive .timer-screen:not([data-mode="simulation"]) .timer-center .current-technique { display: none; }
+.immersive .timer-screen[data-mode="simulation"] { --timer-clock-size: min(28vw, 30vh); --timer-clock-size: min(28vw, 30dvh); }
+
+.immersive .immersive-action {
+  position: relative;
+  z-index: 140;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: center;
+  align-self: center;
+  min-width: 0;
+  border: 1px solid #ffffff38;
+  border-color: color-mix(in srgb, var(--timer-fg) 24%, transparent);
+  background: var(--timer-bg);
+  background: color-mix(in srgb, var(--timer-bg) 72%, transparent);
+  color: var(--timer-fg);
+  box-shadow: 0 8px 28px #0003;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  /* Nao usar display:none aqui: os espacos dos controles ficam reservados. */
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .16s ease, visibility 0s linear .16s;
+}
+
+/* A classe e alternada pelo JS. FIM permanece visivel, independentemente
+   do timeout. Botoes com [hidden] continuam ocultos em qualquer fase. */
+.immersive.immersive-controls-visible .immersive-action:not([hidden]),
+.immersive .timer-screen[data-phase="done"] .immersive-action:not([hidden]) {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+.immersive.immersive-controls-visible .immersive-action:disabled,
+.immersive .timer-screen[data-phase="done"] .immersive-action:disabled {
+  opacity: .35;
+  pointer-events: none;
+}
+
+.immersive .immersive-home {
+  position: absolute;
+  top: calc(12px + var(--safe-top));
+  left: calc(14px + var(--safe-left));
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  font-size: 2rem;
+  font-weight: 300;
+  line-height: 1;
+}
+.immersive-play-pause, .immersive-previous, .immersive-next, .immersive-reset {
+  grid-row: 3;
+  margin-block-start: var(--immersive-gap);
+}
+.immersive-play-pause { grid-column: 3; width: var(--immersive-play-size); height: var(--immersive-play-size); border-radius: 50%; }
+.immersive-previous { grid-column: 2; }
+.immersive-next { grid-column: 4; }
+.immersive-previous, .immersive-next { width: var(--immersive-skip-size); height: var(--immersive-skip-size); border-radius: 50%; }
+.immersive .immersive-reset {
+  grid-column: 1 / -1;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 8px 18px;
+  border-radius: 15px;
+  color: var(--timer-fg-small, var(--timer-fg));
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+/* Mantem a identidade visual da tela vermelha de encerramento. */
+#immersiveReset { color: var(--white); }
+
+/* 08. Icones CSS, independentes de fontes externas ----------------------- */
+.fullscreen-toggle { display: grid; place-items: center; }
+.fullscreen-symbol { position: relative; display: block; width: 22px; height: 22px; }
+.fullscreen-symbol::before, .fullscreen-symbol::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(currentColor, currentColor) left top / 7px 2px no-repeat,
+    linear-gradient(currentColor, currentColor) left top / 2px 7px no-repeat,
+    linear-gradient(currentColor, currentColor) right top / 7px 2px no-repeat,
+    linear-gradient(currentColor, currentColor) right top / 2px 7px no-repeat,
+    linear-gradient(currentColor, currentColor) left bottom / 7px 2px no-repeat,
+    linear-gradient(currentColor, currentColor) left bottom / 2px 7px no-repeat,
+    linear-gradient(currentColor, currentColor) right bottom / 7px 2px no-repeat,
+    linear-gradient(currentColor, currentColor) right bottom / 2px 7px no-repeat;
+  border-radius: 2px;
+}
+.immersive-home-symbol { position: relative; display: block; width: 24px; height: 24px; }
+.immersive-home-symbol::before { content: ""; position: absolute; left: 5px; top: 11px; width: 14px; height: 2.5px; background: currentColor; border-radius: 999px; }
+.immersive-home-symbol::after { content: ""; position: absolute; left: 5px; top: 7px; width: 8px; height: 8px; border-left: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor; transform: rotate(45deg); border-radius: 1px; }
+.immersive-control-symbol { position: relative; display: block; width: 24px; height: 26px; }
+.immersive-play-pause[data-state="pause"] .immersive-control-symbol::before,
+.immersive-play-pause[data-state="pause"] .immersive-control-symbol::after { content: ""; position: absolute; top: 1px; width: 7px; height: 24px; border-radius: 2px; background: currentColor; }
+.immersive-play-pause[data-state="pause"] .immersive-control-symbol::before { left: 3px; }
+.immersive-play-pause[data-state="pause"] .immersive-control-symbol::after { right: 3px; }
+.immersive-play-pause[data-state="continue"] .immersive-control-symbol::before { content: ""; position: absolute; top: 1px; left: 5px; width: 0; height: 0; border-top: 12px solid transparent; border-bottom: 12px solid transparent; border-left: 18px solid currentColor; }
+.skip-symbol { display: block; position: relative; width: 22px; height: 22px; }
+.skip-symbol::before { content: ""; position: absolute; left: 2px; top: 2px; width: 0; height: 0; border-top: 9px solid transparent; border-bottom: 9px solid transparent; border-left: 13px solid currentColor; }
+.skip-symbol::after { content: ""; position: absolute; right: 2px; top: 2px; width: 3px; height: 18px; background: currentColor; border-radius: 1px; }
+.skip-back { transform: scaleX(-1); }
+.timer-controls .skip-symbol { margin: auto; }
+.timer-screen[data-mode="sparring"] .timer-controls .legacy-phase-symbol { display: none; }
+
+/* 09. Avisos e atualizacoes ------------------------------------------------ */
+.toast {
+  position: fixed;
+  z-index: 200;
+  left: calc(16px + var(--safe-left));
+  right: calc(16px + var(--safe-right));
+  bottom: calc(16px + var(--safe-bottom));
+  width: fit-content;
+  max-width: calc(100% - 32px - var(--safe-left) - var(--safe-right));
+  margin: auto;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: #1c2026;
+  overflow-wrap: anywhere;
+}
+.update-notice { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 10px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); font-size: .85rem; }
+.update-notice span { min-width: 0; overflow-wrap: anywhere; }
+.update-notice button { min-height: 44px; border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; background: var(--blue); color: var(--black); font-weight: 800; }
+
+/* 10. Responsividade e preferencias do sistema -------------------------- */
+@media (min-width: 620px) {
+  .settings-menu { left: auto; width: min(410px, calc(100% - 24px - var(--safe-left) - var(--safe-right))); }
+  .athletes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .primary-button { justify-self: end; width: min(100%, 300px); }
+}
+@media (min-width: 851px) {
+  .athlete-top { grid-template-columns: minmax(0, 1fr) auto; }
+}
+@media (max-width: 360px) {
+  .compact-grid { padding: 10px; gap: 8px; }
+  .time-inputs { gap: 3px; }
+  .tech-custom button { padding-inline: 6px; }
+}
+/* Em telas baixas, dimensoes do texto e dos espacamentos acompanham a altura. */
+@media (max-height: 480px) and (orientation: landscape) {
+  body:not(.immersive) .timer-screen { --timer-clock-size: min(20vw, 26vh); --timer-content-gap: 4px; }
+  body:not(.immersive) .timer-top { padding-top: var(--safe-top); }
+  body:not(.immersive) .timer-bottom { gap: 4px; padding-bottom: calc(4px + var(--safe-bottom)); }
+  body:not(.immersive) .timer-center { padding-block: 4px; }
+  .timer-screen .athlete-name, .technique-athlete { font-size: clamp(.85rem, 4vh, 1.5rem); }
+  .timer-screen .current-technique, .timer-screen[data-mode="simulation"] .current-technique { font-size: clamp(.8rem, 3.5vh, 1.2rem); }
+  .timer-screen[data-mode="simulation"][data-phase="simulationCue"] .current-technique { font-size: clamp(1.1rem, 6vh, 2rem); }
+  .technique-cue { gap: 4px; padding-block: 4px; }
+  .technique-cue strong { font-size: clamp(1.3rem, 8vh, 3rem); }
+  .immersive .timer-screen { --timer-clock-size: min(26vw, 34vh); --timer-clock-size: min(26vw, 34dvh); --immersive-gap: 6px; --immersive-play-size: 52px; padding-block: calc(56px + var(--safe-top)) calc(8px + var(--safe-bottom)); }
+  .immersive .timer-screen[data-mode="simulation"] { --timer-clock-size: min(24vw, 29vh); --timer-clock-size: min(24vw, 29dvh); --timer-content-gap: 5px; }
+  .immersive .immersive-home { top: calc(6px + var(--safe-top)); }
+}
+/* Em paisagem muito baixa ou janela pequena, ainda preservar toque de 44px. */
+@media (max-height: 300px) {
+  body:not(.immersive) .timer-screen { --timer-clock-size: min(20vw, 22vh); --timer-content-gap: 3px; }
+  body:not(.immersive) .timer-screen[data-mode="simulation"] { --timer-content-gap: 3px; }
+  .immersive .timer-screen { --timer-clock-size: min(24vw, 30vh); --timer-clock-size: min(24vw, 30dvh); --immersive-play-size: 44px; --immersive-gap: 4px; padding-block: calc(52px + var(--safe-top)) calc(6px + var(--safe-bottom)); }
+  .immersive .timer-screen[data-mode="simulation"] { --timer-clock-size: min(24vw, 24vh); --timer-clock-size: min(24vw, 24dvh); }
+  .immersive .immersive-home { width: 44px; height: 44px; top: calc(4px + var(--safe-top)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .immersive .immersive-action { transition: none; }
 }
