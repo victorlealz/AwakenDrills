@@ -875,16 +875,23 @@ function prepareTimer(plan, mode, planFactory = null) {
   $('immersiveNextPhase').hidden = mode !== 'sparring';
 }
 
+
 async function enterImmersive() {
-  document.body.classList.add('immersive');
-  try {
-    if ($('timerScreen').requestFullscreen && !document.fullscreenElement) {
-      await $('timerScreen').requestFullscreen({ navigationUI: 'hide' });
+    document.body.classList.add('immersive');
+
+    try {
+        if ($('timerScreen').requestFullscreen && !document.fullscreenElement) {
+            await $('timerScreen').requestFullscreen({
+                navigationUI: 'hide'
+            });
+        }
+    } catch {
+        // Mantem o modo imersivo CSS.
     }
-  } catch {
-    // Em navegadores sem Fullscreen API, o modo imersivo CSS ainda ocupa toda a tela disponível.
-  }
+
+    showImmersiveControls();
 }
+
 
 async function exitImmersive() {
   hideImmersiveControls();
@@ -901,10 +908,19 @@ function hideImmersiveControls() {
 }
 
 function showImmersiveControls() {
-  if (!document.body.classList.contains('immersive')) return;
-  document.body.classList.add('immersive-controls-visible');
-  clearTimeout(immersiveControlsTimer);
-  immersiveControlsTimer = setTimeout(hideImmersiveControls, 2000);
+    if (!document.body.classList.contains('immersive')) return;
+    clearTimeout(immersiveControlsTimer);
+    immersiveControlsTimer = 0;
+
+    document.body.classList.add('immersive-controls-visible');
+
+    // Na tela FIM, manter os controles visiveis.
+    if ($('timerScreen').dataset.phase === 'done') return;
+
+    // Nas demais telas, ocultar apos 2 segundos.
+    immersiveControlsTimer = setTimeout(
+        hideImmersiveControls, 2000
+    );
 }
 
 async function startPreparedTimer(plan, mode, planFactory = null) {
