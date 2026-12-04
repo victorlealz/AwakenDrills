@@ -152,3 +152,22 @@ body.immersive:not(.immersive-controls-visible)
     pointer-events: none !important;
 }
 
+
+/* SIMULACAO - Ocultar barras de rolagem */
+.timer-screen[data-mode="simulation"] .current-technique,
+.timer-screen[data-mode="simulation"] .timer-center {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.timer-screen[data-mode="simulation"] .current-technique::-webkit-scrollbar,
+.timer-screen[data-mode="simulation"] .timer-center::-webkit-scrollbar {
+    display: none;
+}
+
+/* SIMULACAO - Centralizar botao de play/pause */
+.immersive .timer-screen[data-mode="simulation"] .immersive-play-pause {
+    top: calc(50% + min(17vw, 20vh));
+    bottom: auto;
+    left: 50%;
+}
