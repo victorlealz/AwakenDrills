@@ -95,7 +95,7 @@ test('legacy techniques above limit and custom situation identity are preserved 
   assert.deepEqual(result.drill.athletes[0].techniques,techniques);
   assert.equal(result.simulation.selection,'custom:0'); assert.deepEqual(result.simulation.custom,['Kept']);
 });
-test('all original timer backgrounds achieve WCAG AA contrast for small text', () => {
+test('legacy accessibleTextColor utility meets AA independently of the requested timer color policy', () => {
   const lum = h => h.match(/[a-f0-9]{2}/gi).map(c=>parseInt(c,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
   for (const bg of ['#0A84FF','#F5F7FA','#050608','#FF453A','#30D158','#BF5AF2']) {
     const fg=accessibleTextColor(bg); const a=lum(bg), b=lum(fg); assert.ok((Math.max(a,b)+.05)/(Math.min(a,b)+.05)>=4.5,`${bg}/${fg}`);

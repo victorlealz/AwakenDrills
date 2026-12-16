@@ -1,0 +1,25 @@
+PASS: AI off by default; all four modes accessible; no API traffic
+PASS: one batch drives cue, fight and reset without additional calls
+PASS: custom situations and original selection untouched by activation
+PASS: new temporary batch excludes previous batch and sends no personal data
+PASS: AI situations and buttons switch PT/EN without network
+PASS: reload discards AI activation/data and keeps them out of storage
+PASS: missing key leaves original simulation working
+PASS: free-tier confirmation required without broken timers
+PASS: quota limit shows error without automatic request loop
+PASS: invalid key is handled without leaking server output
+PASS: failed regeneration retains previous batch and selection
+PASS: cancel ignores late response and prevents duplicate generation
+PASS: offline activation fails gracefully; original simulation runs
+PASS: already-loaded batch works offline for the current session
+PASS: restore defaults removes temporary AI state
+PASS: malformed generation cannot inject markup or enable AI
+PASS: simulation cue and timer foreground #0A84FF
+PASS: simulation cue and timer foreground #F5F7FA
+PASS: simulation cue and timer foreground #050608
+PASS: simulation cue and timer foreground #FF453A
+PASS: simulation cue and timer foreground #30D158
+PASS: simulation cue and timer foreground #BF5AF2
+PASS: Drill, Sparring and Infinite use same foreground policy
+NOT RUN: native HTTP/PWA due to browser network policy; SW covered by Node tests.
+23/23 DOM + Worker bridge cases passed

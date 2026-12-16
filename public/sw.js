@@ -1,5 +1,5 @@
-const VERSION = '5.5.1';
-const CACHE = 'awaken-drills-v5.5.1';
+const VERSION = '5.6.0';
+const CACHE = 'awaken-drills-v5.6.0';
 const CORE = [
   '/', '/index.html', `/css/app.css?v=${VERSION}`, `/js/engine.mjs?v=${VERSION}`, `/js/app.mjs?v=${VERSION}`,
   '/manifest.webmanifest', '/assets/icon-192.png', '/assets/icon-512.png', '/assets/icon-maskable-192.png', '/assets/icon-maskable-512.png',
@@ -74,6 +74,7 @@ async function rangeResponse(request, response) {
 self.addEventListener('fetch', event => {
   const request = event.request;
   const url = new URL(request.url);
+  if (url.pathname.startsWith('/api/')) return; // AI responses are never cached.
   if (url.origin !== self.location.origin) return; // Never serve opaque MP3 responses as full-range audio.
   if (!['GET', 'HEAD'].includes(request.method)) return;
   if (request.method === 'HEAD' && !LOCAL_AUDIO.includes(url.pathname)) return;

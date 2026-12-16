@@ -61,7 +61,7 @@ test('Sparring immersive buttons reuse normal runner navigation',()=>{
  assert.match(app,/if \(runner.mode !== 'sparring'\) return;\s*runner.go\(delta\);\s*showImmersiveControls\(\)/);
  assert.match(app,/\$\('previousPhase'\)\.onclick = \(\) => runner.go\(-1\)/);
  assert.match(app,/\$\('nextPhase'\)\.onclick = \(\) => runner.go\(1\)/);
- assert.match(css,/\[data-mode="sparring"\] \.timer-controls \.skip-symbol/);
+ assert.match(css,/\.timer-controls \.skip-symbol\s*\{\s*margin:\s*auto;/);
 });
 test('new tab is positioned between sparring and infinite, with exclusive scenario selection',()=>{
  assert.deepEqual([...html.matchAll(/<button class="mode-button[^"]*" data-mode="([a-z]+)"/g)].map(x=>x[1]),['drill','sparring','simulation','infinite']);
@@ -70,5 +70,5 @@ test('new tab is positioned between sparring and infinite, with exclusive scenar
 test('existing storage key remains and situation is visible during the fight in fullscreen',()=>{
  assert.match(app,/const STORAGE_KEY = 'awaken-drills-v5\.4'/);
  assert.match(app,/\['drill', 'simulationCue', 'simulation'\]\.includes\(phase.kind\)/);
- assert.match(css,/\.immersive \.timer-screen\[data-mode="simulation"\] \.current-technique\{display:block!important\}/);
+ assert.match(css,/\.immersive \.timer-screen:not\(\[data-mode="simulation"\]\) \.timer-center \.current-technique\s*\{\s*display:\s*none;/);
 });

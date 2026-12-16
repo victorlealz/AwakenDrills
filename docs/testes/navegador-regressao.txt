@@ -1,0 +1,12 @@
+PASS: initialization and preservation of draft/focus/cursor
+PASS: legacy 21 techniques retained, new additions blocked
+PASS: localization, Escape, time normalization
+PASS: trim custom situation and confirm restore to Drill
+PASS: Drill cue controls, landscape, boundaries and FIM reset
+PASS: simulation draws again and persistent immersive FIM reset
+PASS: Sparring catch-up through rest
+PASS: infinite floor and pending Wake Lock race (mock)
+PASS: audio fallback (mocked blocked playback)
+PASS: localStorage unavailable with working controls
+PASS: invalid mode and athlete count recovered
+11/11 browser DOM cases passed

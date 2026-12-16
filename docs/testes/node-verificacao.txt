@@ -1,0 +1,582 @@
+
+> awaken-drills@5.6.0 verify
+> npm run check && npm test && node scripts/verify-assets.mjs
+
+
+> awaken-drills@5.6.0 check
+> node --check public/js/engine.mjs && node --check public/js/app.mjs && node --check public/sw.js && node --check src/worker.mjs && node --check scripts/cloudflare.mjs && node --check scripts/confirm-free.mjs && node --check scripts/verify-assets.mjs && node --check scripts/sync-version.mjs
+
+
+> awaken-drills@5.6.0 test
+> node --test
+
+TAP version 13
+# Subtest: timer colors follow white-on-colors / dark-on-white across the complete palette
+ok 1 - timer colors follow white-on-colors / dark-on-white across the complete palette
+  ---
+  duration_ms: 1.591945
+  type: 'test'
+  ...
+# Subtest: AI scenario schema rejects extra instructions, techniques, unreasonable margins and conflicting goals
+ok 2 - AI scenario schema rejects extra instructions, techniques, unreasonable margins and conflicting goals
+  ---
+  duration_ms: 1.754213
+  type: 'test'
+  ...
+# Subtest: AI generic tie and score difference of one are valid without inventing one-point techniques
+ok 3 - AI generic tie and score difference of one are valid without inventing one-point techniques
+  ---
+  duration_ms: 0.107224
+  type: 'test'
+  ...
+# Subtest: AI excludes original context-free situations and duplicates semantically
+ok 4 - AI excludes original context-free situations and duplicates semantically
+  ---
+  duration_ms: 2.163158
+  type: 'test'
+  ...
+# Subtest: AI batches are always new relative to the previous batch and capped at 12
+ok 5 - AI batches are always new relative to the previous batch and capped at 12
+  ---
+  duration_ms: 2.832482
+  type: 'test'
+  ...
+# Subtest: AI text retains concise PT/EN score-objective style without markup or additional details
+ok 6 - AI text retains concise PT/EN score-objective style without markup or additional details
+  ---
+  duration_ms: 2.442546
+  type: 'test'
+  ...
+# Subtest: AI mode uses only the temporary batch; original simulation choice remains unchanged
+ok 7 - AI mode uses only the temporary batch; original simulation choice remains unchanged
+  ---
+  duration_ms: 1.174606
+  type: 'test'
+  ...
+# Subtest: empty temporary batch safely retains original simulation behavior
+ok 8 - empty temporary batch safely retains original simulation behavior
+  ---
+  duration_ms: 0.137541
+  type: 'test'
+  ...
+# Subtest: Worker serves original static assets without any API request or key
+ok 9 - Worker serves original static assets without any API request or key
+  ---
+  duration_ms: 31.866565
+  type: 'test'
+  ...
+# Subtest: API path and method are explicit, without SPA fallback on /api
+ok 10 - API path and method are explicit, without SPA fallback on /api
+  ---
+  duration_ms: 2.571693
+  type: 'test'
+  ...
+# Subtest: API rejects cross-origin, missing Origin and cross-site requests before upstream use
+ok 11 - API rejects cross-origin, missing Origin and cross-site requests before upstream use
+  ---
+  duration_ms: 2.012978
+  type: 'test'
+  ...
+# Subtest: API requires JSON and limits both declared and streamed request size
+ok 12 - API requires JSON and limits both declared and streamed request size
+  ---
+  duration_ms: 5.098828
+  type: 'test'
+  ...
+# Subtest: API refuses user prompts, models, invalid exclusions and malformed JSON
+ok 13 - API refuses user prompts, models, invalid exclusions and malformed JSON
+  ---
+  duration_ms: 4.7798
+  type: 'test'
+  ...
+# Subtest: AI must have explicit free-tier confirmation, key and both limiter bindings
+ok 14 - AI must have explicit free-tier confirmation, key and both limiter bindings
+  ---
+  duration_ms: 2.056415
+  type: 'test'
+  ...
+# Subtest: rate limits block provider requests and fail closed on limiter error
+ok 15 - rate limits block provider requests and fail closed on limiter error
+  ---
+  duration_ms: 1.953208
+  type: 'test'
+  ...
+# Subtest: successful generation is structured, no-store, key in header only and only approved models
+ok 16 - successful generation is structured, no-store, key in header only and only approved models
+  ---
+  duration_ms: 2.88071
+  type: 'test'
+  ...
+# Subtest: provider receives only validated generic exclusions, not custom situations or names
+ok 17 - provider receives only validated generic exclusions, not custom situations or names
+  ---
+  duration_ms: 3.490708
+  type: 'test'
+  ...
+# Subtest: provider 429 falls back once to the second approved free-eligible model
+ok 18 - provider 429 falls back once to the second approved free-eligible model
+  ---
+  duration_ms: 1.246757
+  type: 'test'
+  ...
+# Subtest: provider 404 falls back once to the second approved free-eligible model
+ok 19 - provider 404 falls back once to the second approved free-eligible model
+  ---
+  duration_ms: 0.941801
+  type: 'test'
+  ...
+# Subtest: provider 500 falls back once to the second approved free-eligible model
+ok 20 - provider 500 falls back once to the second approved free-eligible model
+  ---
+  duration_ms: 1.032829
+  type: 'test'
+  ...
+# Subtest: provider 503 falls back once to the second approved free-eligible model
+ok 21 - provider 503 falls back once to the second approved free-eligible model
+  ---
+  duration_ms: 1.503729
+  type: 'test'
+  ...
+# Subtest: provider 401 is sanitized and does not loop or leak key
+ok 22 - provider 401 is sanitized and does not loop or leak key
+  ---
+  duration_ms: 0.603232
+  type: 'test'
+  ...
+# Subtest: provider 403 is sanitized and does not loop or leak key
+ok 23 - provider 403 is sanitized and does not loop or leak key
+  ---
+  duration_ms: 0.379631
+  type: 'test'
+  ...
+# Subtest: provider 400 is sanitized and does not loop or leak key
+ok 24 - provider 400 is sanitized and does not loop or leak key
+  ---
+  duration_ms: 1.623633
+  type: 'test'
+  ...
+# Subtest: exhausted quotas stop after two models with no paid-only fallback
+ok 25 - exhausted quotas stop after two models with no paid-only fallback
+  ---
+  duration_ms: 0.767965
+  type: 'test'
+  ...
+# Subtest: invalid or fabricated generation never reaches the app
+ok 26 - invalid or fabricated generation never reaches the app
+  ---
+  duration_ms: 2.541407
+  type: 'test'
+  ...
+# Subtest: oversized provider response is discarded without exposing its content
+ok 27 - oversized provider response is discarded without exposing its content
+  ---
+  duration_ms: 1.180045
+  type: 'test'
+  ...
+# Subtest: truncated generation with MAX_TOKENS is not treated as a complete batch
+ok 28 - truncated generation with MAX_TOKENS is not treated as a complete batch
+  ---
+  duration_ms: 1.332809
+  type: 'test'
+  ...
+# Subtest: network errors and timeouts recover without hanging
+ok 29 - network errors and timeouts recover without hanging
+  ---
+  duration_ms: 21.04783
+  type: 'test'
+  ...
+# Subtest: cancelled client request does not make upstream calls
+ok 30 - cancelled client request does not make upstream calls
+  ---
+  duration_ms: 0.915079
+  type: 'test'
+  ...
+# Subtest: AI state is separate from persistence; model keys exist only in server code
+ok 31 - AI state is separate from persistence; model keys exist only in server code
+  ---
+  duration_ms: 1.141226
+  type: 'test'
+  ...
+# Subtest: drill uses a fixed two-second technique cue
+ok 32 - drill uses a fixed two-second technique cue
+  ---
+  duration_ms: 1.031848
+  type: 'test'
+  ...
+# Subtest: timer waits for immersive/fullscreen before starting the runner
+ok 33 - timer waits for immersive/fullscreen before starting the runner
+  ---
+  duration_ms: 0.286338
+  type: 'test'
+  ...
+# Subtest: original sound choices are present in UI and mapped to their source clips
+ok 34 - original sound choices are present in UI and mapped to their source clips
+  ---
+  duration_ms: 0.155077
+  type: 'test'
+  ...
+# Subtest: user-supplied Awaken logo is the canonical local brand image
+ok 35 - user-supplied Awaken logo is the canonical local brand image
+  ---
+  duration_ms: 0.102016
+  type: 'test'
+  ...
+# Subtest: service worker cache key is bumped so deployed clients receive the updated app
+ok 36 - service worker cache key is bumped so deployed clients receive the updated app
+  ---
+  duration_ms: 0.353902
+  type: 'test'
+  ...
+# Subtest: service worker caches local logo assets and original sound sources when available
+ok 37 - service worker caches local logo assets and original sound sources when available
+  ---
+  duration_ms: 0.191583
+  type: 'test'
+  ...
+# Subtest: immersive timer click logic does not use the old exit-on-center-click condition
+ok 38 - immersive timer click logic does not use the old exit-on-center-click condition
+  ---
+  duration_ms: 0.244114
+  type: 'test'
+  ...
+# Subtest: zero prepare starts a direct drill or sparring phase with the selected bell after fullscreen
+ok 39 - zero prepare starts a direct drill or sparring phase with the selected bell after fullscreen
+  ---
+  duration_ms: 0.237003
+  type: 'test'
+  ...
+# Subtest: session completion always rings once before rendering the done state
+ok 40 - session completion always rings once before rendering the done state
+  ---
+  duration_ms: 0.629994
+  type: 'test'
+  ...
+# Subtest: completed timer renders FIM or END on the existing timer screen with red background
+ok 41 - completed timer renders FIM or END on the existing timer screen with red background
+  ---
+  duration_ms: 0.650444
+  type: 'test'
+  ...
+# Subtest: sparring keeps Rounds and uses Tempo de Luta for the round duration label in Portuguese
+ok 42 - sparring keeps Rounds and uses Tempo de Luta for the round duration label in Portuguese
+  ---
+  duration_ms: 0.238795
+  type: 'test'
+  ...
+# Subtest: immersive screen tap only reveals controls and never pauses the timer
+ok 43 - immersive screen tap only reveals controls and never pauses the timer
+  ---
+  duration_ms: 0.945726
+  type: 'test'
+  ...
+# Subtest: immersive pause control is the only tap target that toggles the timer
+ok 44 - immersive pause control is the only tap target that toggles the timer
+  ---
+  duration_ms: 0.254279
+  type: 'test'
+  ...
+# Subtest: immersive home control leaves the timer without sharing the pause action
+ok 45 - immersive home control leaves the timer without sharing the pause action
+  ---
+  duration_ms: 0.138102
+  type: 'test'
+  ...
+# Subtest: immersive controls auto-hide after two seconds without interaction
+ok 46 - immersive controls auto-hide after two seconds without interaction
+  ---
+  duration_ms: 0.190882
+  type: 'test'
+  ...
+# Subtest: sparring round selector contains every number from 1 through 10
+ok 47 - sparring round selector contains every number from 1 through 10
+  ---
+  duration_ms: 0.666138
+  type: 'test'
+  ...
+# Subtest: fullscreen controls use CSS-drawn symbols instead of raw X/fullscreen glyphs
+ok 48 - fullscreen controls use CSS-drawn symbols instead of raw X/fullscreen glyphs
+  ---
+  duration_ms: 0.096327
+  type: 'test'
+  ...
+# Subtest: formatTime clamps and formats seconds
+ok 49 - formatTime clamps and formats seconds
+  ---
+  duration_ms: 3.129256
+  type: 'test'
+  ...
+# Subtest: normalizeTechniques preserves insertion order and ignores blanks
+ok 50 - normalizeTechniques preserves insertion order and ignores blanks
+  ---
+  duration_ms: 1.03987
+  type: 'test'
+  ...
+# Subtest: techniqueFor rotates each athlete own techniques by set
+ok 51 - techniqueFor rotates each athlete own techniques by set
+  ---
+  duration_ms: 0.188468
+  type: 'test'
+  ...
+# Subtest: assignUniqueColors repairs duplicate active colors
+ok 52 - assignUniqueColors repairs duplicate active colors
+  ---
+  duration_ms: 0.35286
+  type: 'test'
+  ...
+# Subtest: two athletes and multiple techniques keep independent ordered queues across all sets
+ok 53 - two athletes and multiple techniques keep independent ordered queues across all sets
+  ---
+  duration_ms: 0.557943
+  type: 'test'
+  ...
+# Subtest: each technique cue is immediately before the matching athlete drill
+ok 54 - each technique cue is immediately before the matching athlete drill
+  ---
+  duration_ms: 0.353721
+  type: 'test'
+  ...
+# Subtest: athletes without techniques skip only their cue while others keep theirs
+ok 55 - athletes without techniques skip only their cue while others keep theirs
+  ---
+  duration_ms: 0.301301
+  type: 'test'
+  ...
+# Subtest: buildDrillPlan creates prep -> cue -> drill for every athlete that has a technique
+ok 56 - buildDrillPlan creates prep -> cue -> drill for every athlete that has a technique
+  ---
+  duration_ms: 0.438291
+  type: 'test'
+  ...
+# Subtest: buildSparringPlan includes prep, rounds and rests
+ok 57 - buildSparringPlan includes prep, rounds and rests
+  ---
+  duration_ms: 0.570522
+  type: 'test'
+  ...
+# Subtest: getContrastColor chooses readable foreground
+ok 58 - getContrastColor chooses readable foreground
+  ---
+  duration_ms: 0.769737
+  type: 'test'
+  ...
+# Subtest: four athletes all receive their own cues in athlete order for every set
+ok 59 - four athletes all receive their own cues in athlete order for every set
+  ---
+  duration_ms: 0.687972
+  type: 'test'
+  ...
+# Subtest: SW install caches versioned shell/assets but does not auto-skip waiting
+ok 60 - SW install caches versioned shell/assets but does not auto-skip waiting
+  ---
+  duration_ms: 32.771289
+  type: 'test'
+  ...
+# Subtest: SW rejects mismatched release shell
+ok 61 - SW rejects mismatched release shell
+  ---
+  duration_ms: 2.746
+  type: 'test'
+  ...
+# Subtest: offline query navigation falls back to canonical cached HTML
+ok 62 - offline query navigation falls back to canonical cached HTML
+  ---
+  duration_ms: 4.835616
+  type: 'test'
+  ...
+# Subtest: navigation does not expose newer shell before SW activation
+ok 63 - navigation does not expose newer shell before SW activation
+  ---
+  duration_ms: 5.589799
+  type: 'test'
+  ...
+# Subtest: local authorized MP3 caches as complete audio, supports HEAD and Safari byte ranges
+ok 64 - local authorized MP3 caches as complete audio, supports HEAD and Safari byte ranges
+  ---
+  duration_ms: 8.699274
+  type: 'test'
+  ...
+# Subtest: SW does not intercept or cache opaque third-party audio
+ok 65 - SW does not intercept or cache opaque third-party audio
+  ---
+  duration_ms: 1.51037
+  type: 'test'
+  ...
+# Subtest: waiting SW refuses forced activation if another app tab is open
+ok 66 - waiting SW refuses forced activation if another app tab is open
+  ---
+  duration_ms: 1.203721
+  type: 'test'
+  ...
+# Subtest: waiting SW can apply update only after explicit request by sole tab
+ok 67 - waiting SW can apply update only after explicit request by sole tab
+  ---
+  duration_ms: 1.478101
+  type: 'test'
+  ...
+# Subtest: 20 default situations reproduce the exact supplied text
+ok 68 - 20 default situations reproduce the exact supplied text
+  ---
+  duration_ms: 2.43239
+  type: 'test'
+  ...
+# Subtest: manual selections create one fight preceded by a five-second cue
+ok 69 - manual selections create one fight preceded by a five-second cue
+  ---
+  duration_ms: 0.49725
+  type: 'test'
+  ...
+# Subtest: zero preparation retains the entire five-second cue
+ok 70 - zero preparation retains the entire five-second cue
+  ---
+  duration_ms: 0.28063
+  type: 'test'
+  ...
+# Subtest: random selection includes all standard and custom scenarios
+ok 71 - random selection includes all standard and custom scenarios
+  ---
+  duration_ms: 0.922161
+  type: 'test'
+  ...
+# Subtest: athlete draw can choose either athlete and repeat
+ok 72 - athlete draw can choose either athlete and repeat
+  ---
+  duration_ms: 0.292728
+  type: 'test'
+  ...
+# Subtest: manual target uses only the scenario draw
+ok 73 - manual target uses only the scenario draw
+  ---
+  duration_ms: 2.105951
+  type: 'test'
+  ...
+# Subtest: custom text and selection IDs survive language changes
+ok 74 - custom text and selection IDs survive language changes
+  ---
+  duration_ms: 0.363306
+  type: 'test'
+  ...
+# Subtest: exactly two athletes are required; timing and names have safe defaults
+ok 75 - exactly two athletes are required; timing and names have safe defaults
+  ---
+  duration_ms: 0.401394
+  type: 'test'
+  ...
+# Subtest: Sparring immersive buttons reuse normal runner navigation
+ok 76 - Sparring immersive buttons reuse normal runner navigation
+  ---
+  duration_ms: 0.764389
+  type: 'test'
+  ...
+# Subtest: new tab is positioned between sparring and infinite, with exclusive scenario selection
+ok 77 - new tab is positioned between sparring and infinite, with exclusive scenario selection
+  ---
+  duration_ms: 0.538434
+  type: 'test'
+  ...
+# Subtest: existing storage key remains and situation is visible during the fight in fullscreen
+ok 78 - existing storage key remains and situation is visible during the fight in fullscreen
+  ---
+  duration_ms: 0.254629
+  type: 'test'
+  ...
+# Subtest: timer catches up multiple phases at once using absolute deadline, no accumulated drift
+ok 79 - timer catches up multiple phases at once using absolute deadline, no accumulated drift
+  ---
+  duration_ms: 2.242299
+  type: 'test'
+  ...
+# Subtest: suspension through end emits one final bell before done, not a burst, and releases lock
+ok 80 - suspension through end emits one final bell before done, not a burst, and releases lock
+  ---
+  duration_ms: 0.264494
+  type: 'test'
+  ...
+# Subtest: entering a cue after a gap does not replay older transition sounds
+ok 81 - entering a cue after a gap does not replay older transition sounds
+  ---
+  duration_ms: 0.356836
+  type: 'test'
+  ...
+# Subtest: pause freezes remaining time and resuming in same second never duplicates beep
+ok 82 - pause freezes remaining time and resuming in same second never duplicates beep
+  ---
+  duration_ms: 0.367032
+  type: 'test'
+  ...
+# Subtest: phase boundary gives bell precedence over countdown on a short phase
+ok 83 - phase boundary gives bell precedence over countdown on a short phase
+  ---
+  duration_ms: 0.2613
+  type: 'test'
+  ...
+# Subtest: render is not responsible for sound and repeated same-second updates are silent
+ok 84 - render is not responsible for sound and repeated same-second updates are silent
+  ---
+  duration_ms: 0.255882
+  type: 'test'
+  ...
+# Subtest: boundaries cannot restart first or final phase, and pre-start navigation preserves Start
+ok 85 - boundaries cannot restart first or final phase, and pre-start navigation preserves Start
+  ---
+  duration_ms: 0.309564
+  type: 'test'
+  ...
+# Subtest: done reset immediately restarts same drill/sparring plan
+ok 86 - done reset immediately restarts same drill/sparring plan
+  ---
+  duration_ms: 0.269812
+  type: 'test'
+  ...
+# Subtest: simulation reset generates fresh random draws, respects manual selections and original durations
+ok 87 - simulation reset generates fresh random draws, respects manual selections and original durations
+  ---
+  duration_ms: 0.722174
+  type: 'test'
+  ...
+# Subtest: infinite elapsed excludes pause, includes suspension and renders floor seconds
+ok 88 - infinite elapsed excludes pause, includes suspension and renders floor seconds
+  ---
+  duration_ms: 0.550382
+  type: 'test'
+  ...
+# Subtest: normalization carries seconds, borrows negative seconds and bounds time to original limits
+ok 89 - normalization carries seconds, borrows negative seconds and bounds time to original limits
+  ---
+  duration_ms: 0.350987
+  type: 'test'
+  ...
+# Subtest: corrupt persisted mode, names, colors, count and settings do not prevent usable defaults
+ok 90 - corrupt persisted mode, names, colors, count and settings do not prevent usable defaults
+  ---
+  duration_ms: 0.641301
+  type: 'test'
+  ...
+# Subtest: legacy techniques above limit and custom situation identity are preserved during load
+ok 91 - legacy techniques above limit and custom situation identity are preserved during load
+  ---
+  duration_ms: 0.263433
+  type: 'test'
+  ...
+# Subtest: legacy accessibleTextColor utility meets AA independently of the requested timer color policy
+ok 92 - legacy accessibleTextColor utility meets AA independently of the requested timer color policy
+  ---
+  duration_ms: 0.434645
+  type: 'test'
+  ...
+# Subtest: reset before completion preserves the previous ready-to-start behavior
+ok 93 - reset before completion preserves the previous ready-to-start behavior
+  ---
+  duration_ms: 0.108766
+  type: 'test'
+  ...
+1..93
+# tests 93
+# suites 0
+# pass 93
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 264.815383
+Assets essenciais verificados: 17; logo canônica preservada.
+Release version markers verified: 5.6.0.

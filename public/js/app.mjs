@@ -7,11 +7,14 @@ import {
   formatTime,
   getContrastColor,
   accessibleTextColor,
-  normalizeTime
-} from './engine.mjs?v=5.5.1';
+  normalizeTime,
+  AI_BATCH_SIZE,
+  validateAIBatch,
+  aiSimulationChoices
+} from './engine.mjs?v=5.6.0';
 
 const $ = id => document.getElementById(id);
-const APP_VERSION = '5.5.1';
+const APP_VERSION = '5.6.0';
 const STORAGE_KEY = 'awaken-drills-v5.4';
 const LEGACY_KEYS = ['awaken-drills-v5.3', 'awaken-drills-v5.2', 'awaken-drills-v5'];
 const PALETTE = ['#0A84FF', '#F5F7FA', '#050608', '#FF453A', '#30D158', '#BF5AF2'];
@@ -27,6 +30,10 @@ export const FILE_SOUNDS = Object.freeze({
 
 const I18N = {
   'pt-BR': {
+    aiActivate:'Ativar IA', aiDeactivate:'Desativar IA', aiNewBatch:'Gerar novo lote', aiCancel:'Cancelar', aiSituations:'Situa\u00e7\u00f5es IA',
+    aiReady:'Lote pronto.', aiFailed:'IA indispon\u00edvel. Tente novamente.', aiOffline:'Sem conex\u00e3o.',
+    aiNotConfigured:'IA n\u00e3o configurada.', aiFreeRequired:'Confirme o plano gratuito antes de ativar a IA.',
+    aiRateLimited:'Limite atingido. Tente novamente mais tarde.', aiAuth:'Verifique a chave da IA.',
     storageWarning:"Armazenamento indisponível. O treino funciona, mas alterações podem não ser salvas.",
     techniqueLimit:"Limite de 20 técnicas por atleta atingido.",
     restoreConfirm:"Restaurar padrões? As técnicas e situações personalizadas serão apagadas.",
@@ -69,6 +76,10 @@ const I18N = {
     duplicateSituation:'Essa situação já foi adicionada.', removeSituation:'Remover situação', previousStage:'Etapa anterior', nextStage:'Próxima etapa'
   },
   en: {
+    aiActivate:'Activate AI', aiDeactivate:'Deactivate AI', aiNewBatch:'Generate new batch', aiCancel:'Cancel', aiSituations:'AI situations',
+    aiReady:'Batch ready.', aiFailed:'AI unavailable. Try again.', aiOffline:'No connection.',
+    aiNotConfigured:'AI not configured.', aiFreeRequired:'Confirm the free tier before activating AI.',
+    aiRateLimited:'Limit reached. Try again later.', aiAuth:'Check the AI key.',
     storageWarning:"Storage unavailable. Training works, but changes may not be saved.",
     techniqueLimit:"Limit of 20 techniques per athlete reached.",
     restoreConfirm:"Restore defaults? Custom techniques and situations will be deleted.",
@@ -145,6 +156,7 @@ let storageUnavailable = false;
 let storageWarned = false;
 let state = loadState();
 const techniqueDrafts = new Map();
+const aiSession = { enabled:false, busy:false, items:[], selection:'random', controller:null, requestId:0 };
 let wakeLock = null;
 let immersiveControlsTimer = 0;
 
@@ -261,6 +273,7 @@ function applyLanguage() {
     element.placeholder = t(element.dataset.i18nPlaceholder);
     element.setAttribute('aria-label', element.placeholder);
   });
+  renderAIControls();
   runner.render();
 }
 
@@ -351,8 +364,9 @@ function renderSimulationAthletes() {
 function renderSimulationSituations() {
   const select = $('simulationSelection');
   select.replaceChildren(new Option(t('randomSituation'), 'random'));
-  const choices = simulationChoices(state.simulation.custom, state.settings.language);
-  for (const [prefix, label] of [['standard:', 'standardSituations'], ['custom:', 'customSituations']]) {
+  const choices = aiSession.enabled ? aiSimulationChoices(aiSession.items, state.settings.language) : simulationChoices(state.simulation.custom, state.settings.language);
+  const groups = aiSession.enabled ? [['ai:', 'aiSituations']] : [['standard:', 'standardSituations'], ['custom:', 'customSituations']];
+  for (const [prefix, label] of groups) {
     const group = document.createElement('optgroup');
     group.label = t(label);
     choices.filter(choice => choice.id.startsWith(prefix)).forEach(choice => {
@@ -361,11 +375,84 @@ function renderSimulationSituations() {
     });
     if (group.children.length) select.appendChild(group);
   }
-  select.value = state.simulation.selection;
+  select.value = aiSession.enabled ? aiSession.selection : state.simulation.selection;
   if (!select.value) select.value = 'random';
   $('simulationCustomList').innerHTML = state.simulation.custom.length
     ? state.simulation.custom.map((situation, index) => `<span class="tech-chip"><span class="chip-text">${escapeHtml(situation)}</span><button type="button" data-remove-situation="${index}" aria-label="${t('removeSituation')}">×</button></span>`).join('')
     : `<span class="empty-tech">${t('noSituation')}</span>`;
+}
+
+
+function renderAIControls() {
+  const toggle = $('toggleAI');
+  if (!toggle) return;
+  toggle.textContent = t(aiSession.busy ? 'aiCancel' : aiSession.enabled ? 'aiDeactivate' : 'aiActivate');
+  toggle.setAttribute('aria-pressed', String(aiSession.enabled));
+  toggle.setAttribute('aria-busy', String(aiSession.busy));
+  $('newAIBatch').textContent = t('aiNewBatch');
+  $('newAIBatch').hidden = !aiSession.enabled;
+  $('newAIBatch').disabled = aiSession.busy;
+}
+
+function cancelAIGeneration() {
+  aiSession.requestId += 1;
+  aiSession.controller?.abort();
+  aiSession.controller = null;
+  aiSession.busy = false;
+  renderAIControls();
+}
+
+function deactivateAI() {
+  cancelAIGeneration();
+  aiSession.enabled = false;
+  aiSession.items = [];
+  aiSession.selection = 'random';
+  renderAIControls();
+  renderSimulationSituations();
+}
+
+async function generateAIBatch() {
+  if (aiSession.busy) return;
+  if (navigator.onLine === false) return toast(t('aiOffline'), 3500);
+  const id = ++aiSession.requestId;
+  const controller = new AbortController();
+  aiSession.controller = controller;
+  aiSession.busy = true;
+  renderAIControls();
+  const timeout = setTimeout(() => controller.abort(), 35000);
+  try {
+    const response = await fetch('/api/ai/situations', {
+      method:'POST', headers:{'Content-Type':'application/json'}, cache:'no-store',
+      credentials:'same-origin', signal:controller.signal,
+      body:JSON.stringify({exclude:aiSession.items})
+    });
+    if (id !== aiSession.requestId) return;
+    const data = await response.json();
+    if (!response.ok) {
+      const messages = {NOT_CONFIGURED:'aiNotConfigured', FREE_TIER_REQUIRED:'aiFreeRequired',
+        RATE_LIMITED:'aiRateLimited', QUOTA_EXHAUSTED:'aiRateLimited', INVALID_KEY:'aiAuth'};
+      throw new Error(messages[data?.error] || 'aiFailed');
+    }
+    const items = validateAIBatch(data?.scenarios, aiSession.items);
+    if (items.length !== AI_BATCH_SIZE) throw new Error('aiFailed');
+    if (id !== aiSession.requestId) return;
+    aiSession.items = items;
+    aiSession.enabled = true;
+    aiSession.selection = 'random';
+    renderSimulationSituations();
+    toast(t('aiReady'));
+  } catch (error) {
+    if (id !== aiSession.requestId) return;
+    const keys = ['aiNotConfigured','aiFreeRequired','aiRateLimited','aiAuth'];
+    toast(t(keys.includes(error.message) ? error.message : 'aiFailed'), 4500);
+  } finally {
+    clearTimeout(timeout);
+    if (id === aiSession.requestId) {
+      aiSession.busy = false;
+      aiSession.controller = null;
+      renderAIControls();
+    }
+  }
 }
 
 function addSimulationSituation() {
@@ -828,7 +915,7 @@ export class TimerRunner {
     const screen = $('timerScreen');
     screen.style.setProperty('--timer-bg', background);
     screen.style.setProperty('--timer-fg', foreground);
-    screen.style.setProperty('--timer-fg-small', accessibleTextColor(background));
+    screen.style.setProperty('--timer-fg-small', foreground);
     screen.style.setProperty('--timer-button-text', accessibleTextColor(foreground));
     $('phaseLabel').textContent = label;
     $('phaseProgress').textContent = progress;
@@ -990,7 +1077,8 @@ async function startSimulation() {
   }));
   audio.prime();
   const options = { athletes, workSeconds, prepSeconds:state.simulation.prep,
-    custom:[...state.simulation.custom], selection:state.simulation.selection,
+    custom:[...state.simulation.custom], selection:aiSession.enabled ? aiSession.selection : state.simulation.selection,
+    temporaryChoices:aiSession.enabled ? aiSimulationChoices(aiSession.items, state.settings.language) : null,
     athleteIndex:state.simulation.athleteIndex, language:state.settings.language };
   const factory = () => buildSimulationPlan(options);
   await startPreparedTimer(factory(), 'simulation', factory);
@@ -1042,6 +1130,7 @@ function bind() {
 
   $('restoreDefaults').onclick = () => {
     if (!window.confirm(t('restoreConfirm'))) return;
+    deactivateAI();
     state = defaultState();
     techniqueDrafts.clear();
     $('athletesContainer').replaceChildren();
@@ -1147,9 +1236,15 @@ function bind() {
     }
   });
   $('simulationSelection').onchange = () => {
-    state.simulation.selection = $('simulationSelection').value;
-    saveState();
+    if (aiSession.enabled) aiSession.selection = $('simulationSelection').value;
+    else { state.simulation.selection = $('simulationSelection').value; saveState(); }
   };
+  $('toggleAI').onclick = () => {
+    if (aiSession.busy) cancelAIGeneration();
+    else if (aiSession.enabled) deactivateAI();
+    else generateAIBatch();
+  };
+  $('newAIBatch').onclick = () => generateAIBatch();
   $('addSituation').onclick = addSimulationSituation;
   $('simulationCustomInput').onkeydown = event => {
     if (event.key === 'Enter') { event.preventDefault(); addSimulationSituation(); }

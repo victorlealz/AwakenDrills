@@ -1,3 +1,13 @@
+## 5.6.0 — 2026-12-16
+
+- Cor de primeiro plano padronizada conforme pedido: branco nas cores, escuro no branco; paleta intacta.
+- IA Gemini opcional na Simulação, com lote de 12 situações estruturadas, PT/EN, temporárias e isoladas das situações personalizadas.
+- Worker para `/api/ai/situations`, segredo de servidor, confirmação explícita do plano gratuito, rate limits, limites de payload, validação e fallback limitado.
+- Avisos deixam de bloquear toques. Identidade visual, sons, tempos, sequências e situações padrão preservados.
+- Scripts de Cloudflare fixam o destino `awakendrills` e o caminho absoluto do projeto.
+- Marcadores de versão/cache sincronizados. Testes legados ajustados somente onde divergiam da versão/formatação existentes.
+- 93 testes Node, 11 casos DOM legados e 23 casos DOM/Worker novos aprovados. Limitações de integração real documentadas no relatório.
+
 # Awaken Drills — Changelog
 
 ## 5.5.1 — Versão corretiva (03/12/2026)

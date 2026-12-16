@@ -108,7 +108,7 @@ test('immersive controls auto-hide after two seconds without interaction', () =>
   const showBlock = app.match(/function showImmersiveControls\(\) \{[\s\S]*?\n\}/)?.[0] || '';
   assert.ok(showBlock.includes("classList.add('immersive-controls-visible')"));
   assert.ok(showBlock.includes('clearTimeout(immersiveControlsTimer)'));
-  assert.match(showBlock, /setTimeout\(hideImmersiveControls, 2000\)/);
+  assert.match(showBlock, /setTimeout\(\s*hideImmersiveControls,\s*2000\s*\)/);
 });
 
 

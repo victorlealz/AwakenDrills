@@ -581,6 +581,7 @@ body.immersive { overflow: hidden; }
 
 /* 09. Avisos e atualizacoes ------------------------------------------------ */
 .toast {
+  pointer-events: none;
   position: fixed;
   z-index: 200;
   left: calc(16px + var(--safe-left));
@@ -596,7 +597,7 @@ body.immersive { overflow: hidden; }
 }
 .update-notice { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 10px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); font-size: .85rem; }
 .update-notice span { min-width: 0; overflow-wrap: anywhere; }
-.update-notice button { min-height: 44px; border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; background: var(--blue); color: var(--black); font-weight: 800; }
+.update-notice button { min-height: 44px; border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; background: var(--blue); color: var(--white); font-weight: 800; }
 
 /* 10. Responsividade e preferencias do sistema -------------------------- */
 @media (min-width: 620px) {
@@ -651,3 +652,9 @@ body.immersive { overflow: hidden; }
     width: 0;
     height: 0;
 }
+
+/* Optional AI controls; all existing layout and palette retained. */
+.simulation-ai-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.simulation-ai-actions button { min-height: 44px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 11px; background: #252b34; color: var(--white); font: inherit; font-size: .82rem; font-weight: 800; }
+.simulation-ai-actions button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); }
+.simulation-ai-actions button[aria-busy="true"] { border-color: var(--blue); }

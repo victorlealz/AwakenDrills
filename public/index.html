@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <meta name="app-version" content="5.5.1">
+  <meta name="app-version" content="5.6.0">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#050608">
   <meta name="color-scheme" content="dark">
@@ -16,8 +16,8 @@
   <link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
   <link rel="shortcut icon" href="/assets/favicon.ico" type="image/x-icon">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-  <link rel="stylesheet" href="/css/app.css?v=5.5.1">
-  <script type="module" src="/js/app.mjs?v=5.5.1"></script>
+  <link rel="stylesheet" href="/css/app.css?v=5.6.0">
+  <script type="module" src="/js/app.mjs?v=5.6.0"></script>
 </head>
 <body>
   <header class="app-header">
@@ -27,7 +27,7 @@
     </a>
     <button class="icon-button" id="settingsToggle" type="button" aria-label="Configurações" data-i18n-label="settings" aria-controls="settingsMenu" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4l.6 2.5 1.8 1 2.5-.7 2 3.5-1.9 1.8v2.8l1.9 1.8-2 3.5-2.5-.7-1.8 1L14 22h-4l-.6-2.5-1.8-1-2.5.7-2-3.5L5 13.9v-2.8L3.1 9.3l2-3.5 2.5.7 1.8-1L10 2Z"/><circle cx="12" cy="12" r="3"/></svg></button>
     <section class="settings-menu" id="settingsMenu" hidden>
-      <div class="settings-title-row"><div><h2 data-i18n="settings">Configurações</h2><span data-i18n="generalPreferences">Preferências gerais</span></div><span class="version-badge">v5.5.1</span></div>
+      <div class="settings-title-row"><div><h2 data-i18n="settings">Configurações</h2><span data-i18n="generalPreferences">Preferências gerais</span></div><span class="version-badge">v5.6.0</span></div>
       <div class="settings-row"><span><strong data-i18n="language">Idioma</strong><small>PT / EN</small></span><div class="language-toggle"><button id="langPT" data-lang="pt-BR">PT</button><button id="langEN" data-lang="en">EN</button></div></div>
       <label class="settings-row switch-row"><span><strong data-i18n="sound">Som</strong><small data-i18n="bellsAndAlerts">Sinos e alertas</small></span><input id="audioEnabled" type="checkbox" checked><i></i></label>
       <label class="settings-row"><span><strong data-i18n="bell">Sino</strong><small data-i18n="bellHelp">Som ao trocar ou finalizar</small></span><select id="bellType"><option value="boxing">Boxing Bell</option><option value="smash">I'm gonna smash your boy</option><option value="faaah">Faaah</option><option value="fart">Dry Fart</option><option value="ring" data-i18n="ring">Ringue clássico</option><option value="double" data-i18n="double">Ringue duplo</option><option value="vintage" data-i18n="vintage">Ringue vintage</option></select></label>
@@ -76,6 +76,10 @@
       <div class="athletes" id="simulationAthletes"></div>
       <p class="simulation-help" data-i18n="simulationTargetHelp">Sem seleção, o atleta será sorteado.</p>
       <div class="card simulation-situations">
+        <div class="simulation-ai-actions">
+          <button id="toggleAI" type="button" aria-pressed="false" aria-busy="false">Ativar IA</button>
+          <button id="newAIBatch" type="button" hidden>Gerar novo lote</button>
+        </div>
         <label class="field"><span data-i18n="situations">Situações de luta</span><select id="simulationSelection"></select></label>
         <div class="tech-box">
           <div class="tech-box-header"><span data-i18n="customSituations">Situações personalizadas</span></div>

@@ -1,17 +1,25 @@
 {
   "name": "awaken-drills",
-  "version": "5.5.2",
+  "version": "5.6.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "node --check public/js/engine.mjs && node --check public/js/app.mjs && node --check public/sw.js && node --check scripts/verify-assets.mjs && node --check scripts/sync-version.mjs",
+    "check": "node --check public/js/engine.mjs && node --check public/js/app.mjs && node --check public/sw.js && node --check src/worker.mjs && node --check scripts/cloudflare.mjs && node --check scripts/confirm-free.mjs && node --check scripts/verify-assets.mjs && node --check scripts/sync-version.mjs",
     "test": "node --test",
     "verify": "npm run check && npm test && node scripts/verify-assets.mjs",
-    "dev": "npx wrangler@latest dev",
-    "deploy": "npx wrangler@latest deploy",
-    "sync-version": "node scripts/sync-version.mjs"
+    "dev": "node scripts/cloudflare.mjs dev",
+    "deploy": "node scripts/cloudflare.mjs deploy",
+    "sync-version": "node scripts/sync-version.mjs",
+    "deploy:check": "node scripts/cloudflare.mjs check",
+    "cloudflare:login": "node scripts/cloudflare.mjs login",
+    "secret:gemini": "node scripts/cloudflare.mjs secret",
+    "confirm-free": "node scripts/confirm-free.mjs",
+    "test:browser": "python test/browser-integration.py"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=22.0.0"
+  },
+  "devDependencies": {
+    "wrangler": "4.174.0"
   }
 }

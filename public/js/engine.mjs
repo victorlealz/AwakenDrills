@@ -117,15 +117,9 @@ export function buildSparringPlan({ prepSeconds, roundSeconds, restSeconds, roun
 }
 
 export function getContrastColor(hex) {
-  const normalized = String(hex || '').replace('#', '');
-  const value = normalized.length === 3
-    ? normalized.split('').map(char => char + char).join('')
-    : normalized.padEnd(6, '0').slice(0, 6);
-  const r = parseInt(value.slice(0, 2), 16) || 0;
-  const g = parseInt(value.slice(2, 4), 16) || 0;
-  const b = parseInt(value.slice(4, 6), 16) || 0;
-  const luminance = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-  return luminance > 0.62 ? '#050608' : '#FFFFFF';
+  // Product rule: white on every colored timer; dark only on the white swatch.
+  const color = String(hex || '').trim().toLowerCase();
+  return ['#fff', '#ffffff', '#f5f7fa', 'white'].includes(color) ? '#050608' : '#FFFFFF';
 }
 
 
@@ -162,11 +156,13 @@ export function simulationChoices(custom = [], language = 'pt-BR') {
   ];
 }
 
-export function buildSimulationPlan({ athletes, workSeconds, prepSeconds, custom = [], selection = 'random', athleteIndex = null, language = 'pt-BR', random = Math.random }) {
+export function buildSimulationPlan({ athletes, workSeconds, prepSeconds, custom = [], selection = 'random', athleteIndex = null, language = 'pt-BR', random = Math.random, temporaryChoices = null }) {
   if (!Array.isArray(athletes) || athletes.length !== 2 || athletes.some(athlete => !athlete)) {
     throw new Error('Exactly two athletes are required.');
   }
-  const choices = simulationChoices(custom, language);
+  const provided = Array.isArray(temporaryChoices) ? temporaryChoices.filter(item =>
+    typeof item?.id === 'string' && typeof item?.text === 'string' && item.text.trim()) : [];
+  const choices = provided.length ? provided : simulationChoices(custom, language);
   const situation = choices.find(choice => choice.id === selection) || choices[Math.floor(random() * choices.length)];
   const target = athleteIndex === 0 || athleteIndex === 1 ? athleteIndex : Math.floor(random() * 2);
   const athlete = athletes[target];
@@ -183,4 +179,79 @@ export function buildSimulationPlan({ athletes, workSeconds, prepSeconds, custom
     { ...shared, kind: 'simulationCue', duration: 5 },
     { ...shared, kind: 'simulation', duration: work }
   ];
+}
+
+// AI produces structured score/objective combinations, never arbitrary instructions.
+// Shared server/client validation keeps the short, bilingual timer format deterministic.
+export const AI_BATCH_SIZE = 12;
+export const AI_SCENARIO_SCHEMA = {
+  type: 'object', additionalProperties: false,
+  properties: {
+    scenarios: { type: 'array', minItems: 12, maxItems: 24, items: {
+      type: 'object', additionalProperties: false,
+      properties: {
+        status: { type: 'string', enum: ['leading', 'trailing', 'tied'] },
+        unit: { type: 'string', enum: ['points', 'advantages'] },
+        margin: { type: 'integer', minimum: 0, maximum: 10 },
+        objective: { type: 'string', enum: ['protect', 'extend', 'recover', 'score', 'submit'] }
+      }, required: ['status', 'unit', 'margin', 'objective']
+    } }
+  }, required: ['scenarios']
+};
+
+export function aiScenarioKey(item) {
+  return `${item.status}:${item.unit}:${item.margin}:${item.objective}`;
+}
+
+export function validAIScenario(item) {
+  if (!item || typeof item !== 'object' || Array.isArray(item) ||
+      Object.keys(item).sort().join(',') !== 'margin,objective,status,unit') return false;
+  const { status, unit, margin, objective } = item;
+  if (!['leading', 'trailing', 'tied'].includes(status) || !['points', 'advantages'].includes(unit) ||
+      !Number.isInteger(margin) || !['protect','extend','recover','score','submit'].includes(objective)) return false;
+  if (status === 'tied') return unit === 'points' && margin === 0 && ['score', 'submit'].includes(objective);
+  if (margin < 1 || margin > (unit === 'points' ? 10 : 2)) return false;
+  return status === 'leading' ? objective !== 'recover' : ['recover', 'score', 'submit'].includes(objective);
+}
+
+// Exclude the context-free originals semantically, not only by text spelling.
+const ORIGINAL_AI_KEYS = new Set([
+  'leading:points:2:protect', 'trailing:points:4:recover', 'trailing:points:4:submit',
+  'tied:points:0:score', 'leading:advantages:1:protect', 'trailing:advantages:1:recover',
+  'leading:points:7:protect', 'trailing:points:2:recover', 'trailing:points:10:submit',
+  'trailing:points:6:recover', 'trailing:points:1:recover',
+  'leading:points:4:submit', 'trailing:points:8:submit'
+]);
+
+export function validateAIBatch(items, exclude = [], limit = AI_BATCH_SIZE) {
+  if (!Array.isArray(items)) return [];
+  const seen = new Set(ORIGINAL_AI_KEYS);
+  if (Array.isArray(exclude)) exclude.filter(validAIScenario).forEach(item => seen.add(aiScenarioKey(item)));
+  const result = [];
+  for (const item of items.slice(0, 24)) {
+    if (!validAIScenario(item)) continue;
+    const key = aiScenarioKey(item);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push({status:item.status, unit:item.unit, margin:item.margin, objective:item.objective});
+    if (result.length >= Math.min(AI_BATCH_SIZE, Math.max(1, limit))) break;
+  }
+  return result;
+}
+
+export function aiSimulationChoices(items, language = 'pt-BR') {
+  const en = language === 'en';
+  const goals = en
+    ? {protect:'Hold the lead.', extend:'Extend the lead.', recover:'Turn it around.', score:'Score.', submit:'Submit.'}
+    : {protect:'Segurar.', extend:'Ampliar a vantagem.', recover:'Virar.', score:'Pontuar.', submit:'Finalizar.'};
+  return validateAIBatch(items).map((item, index) => {
+    let score = en ? 'Tied on points, advantages and penalties' : 'Empatado em pontos, vantagens e puni\u00e7\u00f5es';
+    if (item.status !== 'tied') {
+      const status = en ? (item.status === 'leading' ? 'Leading by' : 'Trailing by') : (item.status === 'leading' ? 'Ganhando por' : 'Perdendo por');
+      const unit = en ? (item.unit === 'points' ? 'point' : 'advantage') : (item.unit === 'points' ? 'ponto' : 'vantagem');
+      const plural = item.margin === 1 ? unit : (!en && unit === 'vantagem' ? 'vantagens' : unit + 's');
+      score = `${status} ${item.margin} ${plural}`;
+    }
+    return {id:`ai:${index}`, text:`${score} \u2013 ${goals[item.objective]}`};
+  });
 }

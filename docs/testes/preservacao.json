@@ -1,0 +1,40 @@
+{
+  "base_zip_sha256": "7117ddc69102ff5f296d77a0ae1d174de8cc2692f9e21ee0d94c8c1e467292aa",
+  "original_files_retained": 30,
+  "unchanged_original_files": [
+    "public/manifest.webmanifest",
+    "scripts/sync-version.mjs",
+    "test/service-worker.test.mjs",
+    "test/browser-smoke.py",
+    "test/engine.test.mjs",
+    "public/assets/icon-192.png",
+    "public/assets/icon-maskable-512.png",
+    "public/assets/logo.png",
+    "public/assets/favicon-32.png",
+    "public/assets/favicon.ico",
+    "public/assets/apple-touch-icon.png",
+    "public/assets/logo-awaken.png",
+    "public/assets/icon-512.png",
+    "public/assets/icon-maskable-192.png",
+    "public/assets/audio/ORIGINAL_SOURCES.txt"
+  ],
+  "modified_original_files": [
+    "wrangler.jsonc",
+    "RELATORIO_TESTES.md",
+    "README.md",
+    "package.json",
+    "CHANGELOG.md",
+    ".gitignore",
+    "public/sw.js",
+    "public/index.html",
+    "scripts/verify-assets.mjs",
+    "test/simulation.test.mjs",
+    "test/timer-runner.test.mjs",
+    "test/app-contract.test.mjs",
+    "public/css/app.css",
+    "public/js/engine.mjs",
+    "public/js/app.mjs"
+  ],
+  "original_situations_unchanged": true,
+  "assets_and_manifest_unchanged": true
+}

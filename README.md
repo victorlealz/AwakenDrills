@@ -1,70 +1,107 @@
-# BJJ Drills - Awaken Drills 5.5.1
+# BJJ Drills - Awaken Drills 5.6.0
 
-Webapp/PWA mobile-first para drills, sparring e simulação de Jiu-Jitsu.
+Atualização do ZIP `AwakenDrills-main.zip` fornecido pelo usuário. O projeto completo está neste pacote; não é um patch.
 
-## Alterações 5.5.1
+## O que mudou
 
-Versão corretiva, sem mudança de arquitetura, paleta, logotipo ou fluxo de deploy.
-Veja [CHANGELOG.md](CHANGELOG.md) e [RELATORIO_TESTES.md](RELATORIO_TESTES.md).
+- Texto branco sobre todos os fundos coloridos dos cronômetros; texto escuro no branco já existente na paleta (`#F5F7FA`). A mesma regra vale para atleta, situação, técnica, contagem e controles. A paleta não foi modificada.
+- Na Simulação: **Ativar IA**, **Desativar IA**, **Gerar novo lote** e **Cancelar**. Nenhuma legenda de infraestrutura foi adicionada.
+- A IA gera um lote de **12 situações temporárias** no formato **placar + objetivo**. Com a IA ativa, o seletor e a opção Aleatória utilizam esse lote. Ao desativar, a seleção original retorna.
+- Não há chamada à IA ao abrir o app, iniciar um treino original ou reiniciar um cronômetro. Cada ativação/novo lote faz uma solicitação ao servidor; este pode tentar um segundo modelo autorizado.
+- Os lotes não entram em localStorage, sessionStorage, cache do Service Worker ou banco de dados. São descartados ao desativar, recarregar ou fechar a página. O navegador pode manter uma página suspensa em memória enquanto ela não for efetivamente fechada.
+- Quando um novo lote falha, o lote anterior permanece utilizável. Na primeira ativação, uma falha mantém as situações originais.
+- Avisos não interceptam toques nos botões.
 
-- Cronômetro com prazo absoluto e recuperação de fases vencidas; alertas não são reproduzidos em fila. O sistema operacional pode suspender JavaScript e áudio com a tela bloqueada.
-- Reinício imediato após FIM/END; antes do fim, o botão continua retornando ao estado pronto para iniciar. A simulação sorteia novamente apenas o que estiver configurado como aleatório.
-- Configurações validadas, técnicas preservadas e entradas normalizadas. Falha de armazenamento não impede o treino.
-- PWA com cache de versão, navegação offline com query e aviso de atualização fora da sessão. Na migração inicial de 5.5.0, feche todas as abas/instâncias após a atualização ser instalada e reabra o app. Não desinstale nem limpe o armazenamento para preservar as configurações.
-- Os MP3 originais não vieram no repositório e não são redistribuídos sem autorização. As quatro fontes originais permanecem disponíveis online, com fallback sintetizado. Para incluir cópias autorizadas, use os nomes indicados em `public/assets/audio/ORIGINAL_SOURCES.txt`, incremente a versão e execute a verificação antes de publicar.
+**Preservado:** quatro modos, tempos e filas, pausa/reinício, preparação, sons e fallback, logotipo e ícones, 20 situações padrão, situações personalizadas, traduções PT/EN e chave de armazenamento `awaken-drills-v5.4`.
 
-Para novas versões, altere `version` no `package.json` e execute `npm run sync-version` seguido de `npm run verify`. A troca de versão é necessária para ativar uma nova geração de cache; o script sincroniza os marcadores sem exigir edição manual de vários arquivos.
+O ciclo de versão/cache foi sincronizado para entregar a atualização. O Worker ganhou somente a rota de geração da IA; os arquivos estáticos continuam em `public/`.
 
-## Alterações 5.5.0
+## Atualizar no Cloudflare
 
-- Sparring: botões vetoriais de etapa anterior e próxima no timer normal e fullscreen. No fullscreen, aparecem ao toque e se ocultam após dois segundos; usam a navegação já existente entre preparação, rounds e descansos.
-- Simulação: dois atletas independentes, com nomes, cores, preparação e tempo de luta configuráveis. A escolha da situação é exclusiva: aleatória (20 situações padrão e personalizadas) ou uma situação específica. Duas caixas de seleção mutuamente exclusivas permitem direcionar a situação a um atleta; sem seleção, o atleta é sorteado.
-- Cada execução contém uma situação. Após a preparação, a situação é exibida por cinco segundos antes do cronômetro de luta, permanecendo visível durante a luta, inclusive em fullscreen, junto ao atleta selecionado.
-- Configurações persistidas localmente, incluindo as situações personalizadas. Tradução PT/EN das situações padrão; texto personalizado preservado. A chave de armazenamento anterior foi mantida para conservar os dados existentes.
-- Cache atualizado para 5.5.0. O fluxo de deploy no Cloudflare permanece inalterado.
+Siga **GUIA-ATUALIZACAO.md**. Resumo, na pasta deste pacote que contém `package.json`:
 
-## Alteração 5.4.5
+```powershell
+npm install
+npm run verify
+npm run cloudflare:login
+npm run confirm-free
+npm run deploy:check
+npm run deploy
+npm run secret:gemini
+```
 
-- Corrigida a sequência de rounds no seletor (1 a 10, incluindo o round 4).
-- O botão de saída do modo fullscreen agora usa um ícone de início desenhado em CSS, no mesmo padrão visual do pause/play.
-- O botão de entrada em fullscreen também usa um ícone vetorial em CSS, sem depender de glifo Unicode.
-- Versão exibida e chave de cache do service worker foram sincronizadas.
-- O cronômetro só começa depois da tentativa de entrada em fullscreen/modo imersivo.
-- Antes de cada drill, a técnica atribuída àquele atleta naquela série aparece por **2 segundos**.
-- Cada atleta mantém sua própria fila de técnicas na ordem de cadastro.
-- Com vários atletas, o rodízio ocorre por série e por atleta sem misturar as filas.
-- Atleta sem técnica pula somente o seu aviso; os avisos dos outros atletas continuam normalmente.
-- Os quatro efeitos originais voltaram às opções: Boxing Bell, I'm gonna smash your boy, Faaah e Dry Fart.
-- A identidade visual usa exclusivamente a logo fornecida pelo usuário, armazenada localmente no app para cabeçalho, favicon, Apple Touch Icon e ícones PWA.
+Node.js 22 ou superior. A dependência de desenvolvimento Wrangler está fixada em `4.174.0`, versão mostrada no terminal do usuário. `node_modules` não acompanha o ZIP. Não há instalação global.
 
-### Exemplo de sequência
+O script `cloudflare.mjs` resolve o caminho absoluto deste projeto, confirma `name = awakendrills`, exige o ponto de entrada correto e passa explicitamente nome/configuração ao Wrangler. Não usa o Worker `awaken-english` nem procura configuração em uma pasta superior. Scripts de deploy/chave rejeitam argumentos adicionais que poderiam trocar o destino.
 
-Com A = `A1, A2, A3` e B = `B1, B2`, a fila de avisos é:
+O comando da chave já usa o nome literal `GEMINI_API_KEY`. Cole o valor **apenas no prompt de segredo**. A chave nunca deve ser colocada em `public/`, repositório, captura de tela ou argumento de comando.
 
-`A1 -> B1 -> A2 -> B2 -> A3 -> B1 ...`
+## Gratuidade e limites
 
-Cada aviso fica 2 segundos na tela e é seguido imediatamente pelo drill do mesmo atleta.
+Os modelos permitidos nesta versão são `gemini-3.5-flash-lite` e `gemini-3.1-flash-lite`, listados com entrada/saída gratuitas no nível gratuito na consulta de 16/12/2026. Uma geração usa a chamada padrão `generateContent`; "lote" significa 12 situações nessa resposta, **não** a Batch API do Google. Não são usados grounding, ferramentas pagas ou descoberta automática de modelos.
 
-## Verificar
+**O servidor não consegue verificar o faturamento do projeto Google.** A confirmação `FREE_TIER_CONFIRMED` é uma declaração sua, não um bloqueio de cobranças na conta Google. Use uma chave de projeto dedicado que esteja no nível gratuito, sem faturamento pago. Modelos com faixa gratuita podem gerar cobranças em projetos pagos. As cotas e a disponibilidade podem mudar.
 
-Requer Node.js 18+.
+A confirmação vem **false** no pacote. `npm run confirm-free` pede `GRATUITO` após sua conferência e altera apenas a configuração local do Drills. Sem confirmação ou chave, os cronômetros seguem funcionando e a geração fica indisponível.
 
-```bash
+Proteções: 3 solicitações de lote por minuto por IP e 6 por minuto na chave agregada do Worker, por localidade Cloudflare. São limites aproximados/distribuídos da plataforma, não um teto global de faturamento. A API continua sem autenticação, como solicitado para o aplicativo: segredo no servidor e controle de origem não impedem todo abuso. Terceiros que descobrirem a rota podem tentar consumir cota. Nenhum login foi acrescentado.
+
+## Cenários e referência esportiva
+
+A geração recebe apenas os modelos padrão e os identificadores estruturados do lote anterior; não envia nomes de atletas, técnicas ou situações personalizadas. O Google processa esses dados segundo seus termos, inclusive os aplicáveis ao nível gratuito.
+
+A IA escolhe combinações de placar e objetivo; o servidor valida os campos e monta o texto a partir de termos fixos em PT/EN. Não há texto livre do modelo na tela. Diferenças de pontos ficam entre 1 e 10; vantagens, entre 1 e 2; empate tem campos coerentes. Uma diferença de 1 ponto pode resultar de placares como 3 a 2, sem inventar uma técnica de 1 ponto. Vantagens pressupõem pontos empatados.
+
+São excluídas combinações genéricas originais, repetições internas e o lote imediatamente anterior. Não existe histórico permanente para impedir repetições entre dias. Objetivos não prescrevem golpes, técnicas restritas, idade, faixa, quimono, pontuação por movimento ou prorrogação. "Segurar" é manter ativamente a vantagem, não interromper o combate ou estimular falta de combatividade.
+
+A referência é a documentação oficial da IBJJF, sem alegar certificação ou substituição da arbitragem. As situações originais do aplicativo foram mantidas literalmente. As alterações específicas de regras para 2027 não foram transformadas em instruções técnicas genéricas.
+
+A regra de cores segue o pedido sem mudar a paleta. Texto branco em todos os fundos coloridos não representa promessa de contraste WCAG AA para qualquer tamanho de texto.
+
+## Testes
+
+```powershell
 npm run verify
 ```
 
-A suíte cobre sintaxe, assets, filas e cenários de treino, TimerRunner com relógio controlado, normalização de dados e ciclo de vida/cache do Service Worker com APIs simuladas.
+Resultado desta entrega: **93/93 testes Node**, verificação de sintaxe, assets e versão. Foram executados também **11/11 casos DOM de regressão original** e **23/23 casos DOM/Worker da atualização** em Chromium. Total: **127 casos aprovados**. Veja **RELATORIO_TESTES.md** e os registros em `docs/testes/`.
 
-## Desenvolvimento local
+Para testes opcionais de navegador:
 
-```bash
-npx wrangler@latest dev
+```powershell
+python -m pip install playwright
+python -m playwright install chromium
+python test/browser-smoke.py
+python test/browser-integration.py
 ```
 
-## Deploy
+`CHROMIUM_PATH` pode apontar para um Chromium já instalado. Em ambientes sem rede nativa do navegador, use `$env:AWAKEN_QA_DOM="1"` antes do teste de integração. Esse modo usa DOM real e uma ponte local para o Worker; não testa registro nativo do Service Worker.
 
-```bash
-npm run deploy
+**Não validados nesta entrega:** chave real do Gemini, publicação Cloudflare, execução do Wrangler, iPhone físico, WebKit e rede nativa/PWA no navegador deste ambiente. As chamadas ao modelo foram simuladas, e a API de rate limit foi substituída por dublês nos testes. Isso não equivale a validação em produção.
+
+## Desenvolvimento
+
+```powershell
+npm install
+npm run dev
 ```
 
-O `wrangler.jsonc` serve a pasta `./public` como Static Assets.
+Para usar IA localmente, copie `.dev.vars.example` para `.dev.vars` e configure uma chave privada somente nesse arquivo. Nunca o publique. Sem chave, o modo original permanece funcional.
+
+O servidor `scripts/qa-server.mjs` é exclusivamente de testes, com respostas artificiais. Não é usado pelo app publicado e não serve de demonstração de IA real.
+
+Para outra release: altere `package.json`, execute `npm run sync-version` e `npm run verify`. Não renomeie a chave de armazenamento do usuário.
+
+Os MP3 originais não vieram no ZIP. As quatro URLs e o fallback originais foram preservados; o pacote não redistribui gravações de terceiros. Veja `public/assets/audio/ORIGINAL_SOURCES.txt`.
+
+## Referências técnicas consultadas em 16/12/2026
+
+- Google, preços: https://aistudio.google.com/docs/pricing
+- Google, chaves: https://aistudio.google.com/docs/api-key
+- Google, saídas estruturadas: https://aistudio.google.com/docs/structured-output
+- SDK oficial Google: https://github.com/googleapis/js-genai/blob/main/src/models.ts
+- Cloudflare, segredos: https://developers.cloudflare.com/workers/configuration/secrets/
+- Cloudflare, static assets: https://developers.cloudflare.com/workers/static-assets/binding/
+- Cloudflare, rate limit: https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/
+- IBJJF, documentos oficiais: https://ibjjf.com/books-videos/
+- IBJJF, alterações 2027: https://ibjjf.com/rule-changes-2027

@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const required = [
+  'src/worker.mjs',
   'public/index.html',
   'public/css/app.css',
   'public/js/app.mjs',
